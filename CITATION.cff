@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Scovil in your work, please cite this software."
+type: software
+title: Scovil
+version: "0.1.0"
+authors:
+  - given-names: Ranasurya
+    family-names: Ghosh
+    alias: NuclearVenom
+repository-code: "https://github.com/NuclearVenom/Scovil"
+url: "https://github.com/NuclearVenom/Scovil"
+license: MIT
+abstract: "A modular command-line toolkit with embedded JavaScript, a persistent JSON protocol and an MCP interface for local automation."
+keywords:
+  - Rust
+  - automation
+  - command-line
+  - JavaScript
+  - MCP

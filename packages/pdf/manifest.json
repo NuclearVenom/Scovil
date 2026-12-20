@@ -1,0 +1,588 @@
+{
+  "id": "pdf",
+  "version": "0.1.0",
+  "protocol": 1,
+  "runtime": "^0.1",
+  "platforms": [
+    "windows-x86_64",
+    "linux-x86_64"
+  ],
+  "license": "MIT",
+  "notices": "LICENSE and THIRD-PARTY.txt",
+  "channel": "stable",
+  "network": false,
+  "dependencies": [],
+  "optionalDependencies": [],
+  "engines": [],
+  "resources": [],
+  "models": [],
+  "languages": [],
+  "health": "handshake",
+  "entry": "worker",
+  "description": "Page and text tools with lopdf 0.48",
+  "operations": [
+    {
+      "id": "pdf.text-docx",
+      "description": "Export embedded text into an editable Word file",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "report.pdf",
+          "output": "text.docx"
+        }
+      ],
+      "limitations": "Text only. No formatting, image recovery, OCR or layout preservation."
+    },
+    {
+      "id": "pdf.info",
+      "description": "Count pages and inspect PDF version",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "pages": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pages",
+          "version"
+        ]
+      },
+      "examples": [
+        {
+          "input": "book.pdf"
+        }
+      ],
+      "limitations": "Unencrypted PDFs only. No OCR, layout guarantees or redaction."
+    },
+    {
+      "id": "pdf.text",
+      "description": "Extract embedded text from all pages",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "input": "book.pdf"
+        }
+      ],
+      "limitations": "Unencrypted PDFs only. No OCR, layout guarantees or redaction."
+    },
+    {
+      "id": "pdf.extract",
+      "description": "Keep a contiguous page range",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "first": {
+            "type": "integer"
+          },
+          "last": {
+            "type": "integer"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "first",
+          "last"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "pages"
+        ]
+      },
+      "examples": [
+        {
+          "input": "book.pdf",
+          "output": "excerpt.pdf",
+          "first": 1,
+          "last": 2
+        }
+      ],
+      "limitations": "Unencrypted PDFs only. No OCR, layout guarantees or redaction."
+    },
+    {
+      "id": "pdf.rotate",
+      "description": "Set clockwise page rotation in degrees",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "degrees": {
+            "type": "integer"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "degrees"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "pages"
+        ]
+      },
+      "examples": [
+        {
+          "input": "book.pdf",
+          "output": "rotated.pdf",
+          "degrees": 90
+        }
+      ],
+      "limitations": "Unencrypted PDFs only. No OCR, layout guarantees or redaction."
+    },
+    {
+      "id": "pdf.merge",
+      "description": "Combine documents in input order",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "one.pdf",
+            "two.pdf"
+          ],
+          "output": "merged.pdf"
+        }
+      ],
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction."
+    },
+    {
+      "id": "pdf.reorder",
+      "description": "Apply a complete one-based permutation",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "pages",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "book.pdf",
+          "pages": "3,1-2",
+          "output": "ordered.pdf"
+        }
+      ],
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction."
+    },
+    {
+      "id": "pdf.delete",
+      "description": "Remove listed pages",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "pages",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "book.pdf",
+          "pages": "2,4-6",
+          "output": "short.pdf"
+        }
+      ],
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction."
+    },
+    {
+      "id": "pdf.compress",
+      "description": "Prune unused objects and losslessly compress streams",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "book.pdf",
+          "output": "compact.pdf"
+        }
+      ],
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction."
+    },
+    {
+      "id": "pdf.split",
+      "description": "Write one PDF per page",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "directory"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "directory",
+          "files"
+        ]
+      },
+      "examples": [
+        {
+          "input": "book.pdf",
+          "directory": "pages"
+        }
+      ],
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction."
+    },
+    {
+      "id": "pdf.from-images",
+      "description": "Place each image on its own PDF page",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "one.png",
+            "two.jpg"
+          ],
+          "output": "photos.pdf"
+        }
+      ],
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction."
+    },
+    {
+      "id": "pdf.render",
+      "description": "Render all pages to PNG using Poppler",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "directory": {
+            "type": "string"
+          },
+          "dpi": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "directory"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "directory",
+          "files"
+        ]
+      },
+      "examples": [
+        {
+          "input": "book.pdf",
+          "directory": "rendered",
+          "dpi": 144
+        }
+      ],
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction."
+    }
+  ]
+}

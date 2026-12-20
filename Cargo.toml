@@ -1,0 +1,27 @@
+[workspace]
+members = ["crates/*"]
+default-members = ["crates/cli"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["Ranasurya Ghosh"]
+repository = "https://github.com/NuclearVenom/Scovil"
+license = "MIT"
+
+[workspace.dependencies]
+anyhow = "1"
+serde_json = "1"
+tempfile = "3.27"
+clap = { version="4.6", features=["derive"] }
+zip = {version="9",default-features=false,features=["deflate"]}
+scovil-core = {path="crates/core"}
+scovil-worker = {path="crates/worker"}
+
+[profile.release]
+strip = true
+opt-level = "s"
+
+[profile.dev]
+debug = 0

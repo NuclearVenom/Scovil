@@ -1,0 +1,304 @@
+{
+  "id": "media",
+  "version": "0.1.0",
+  "protocol": 1,
+  "runtime": "^0.1",
+  "platforms": [
+    "windows-x86_64",
+    "linux-x86_64"
+  ],
+  "license": "MIT",
+  "notices": "LICENSE and THIRD-PARTY.txt",
+  "channel": "stable",
+  "network": false,
+  "dependencies": [],
+  "optionalDependencies": [],
+  "engines": [
+    "ffmpeg",
+    "ffprobe"
+  ],
+  "resources": [],
+  "models": [],
+  "languages": [],
+  "health": "handshake",
+  "entry": "worker",
+  "description": "Local audio and video with external FFmpeg and FFprobe",
+  "operations": [
+    {
+      "id": "media.probe",
+      "description": "Inspect local media streams and container",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "streams": {
+            "type": "array"
+          },
+          "format": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "streams",
+          "format"
+        ]
+      },
+      "examples": [
+        {
+          "input": "clip.mp4"
+        }
+      ],
+      "limitations": "FFmpeg and FFprobe on PATH, local inputs only."
+    },
+    {
+      "id": "media.wav",
+      "description": "Decode the first audio stream to PCM WAV",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "clip.mp4",
+          "output": "track.wav"
+        }
+      ],
+      "limitations": "FFmpeg and FFprobe on PATH, local inputs only."
+    },
+    {
+      "id": "media.frame",
+      "description": "Extract the first video frame as PNG",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "clip.mp4",
+          "output": "frame.png"
+        }
+      ],
+      "limitations": "FFmpeg and FFprobe on PATH, local inputs only."
+    },
+    {
+      "id": "media.mp3",
+      "description": "Encode first audio track as MP3",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "clip.mp4",
+          "output": "sound.mp3"
+        }
+      ],
+      "limitations": "Requires FFmpeg codecs. Compression may increase size."
+    },
+    {
+      "id": "media.compress",
+      "description": "Encode H.264 and AAC MP4",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "quality": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "clip.mp4",
+          "output": "compact.mp4",
+          "quality": "medium"
+        }
+      ],
+      "limitations": "Requires FFmpeg codecs. Compression may increase size."
+    },
+    {
+      "id": "media.trim",
+      "description": "Trim MP4, MP3 or WAV in seconds",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number"
+          },
+          "duration": {
+            "type": "number"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "start",
+          "duration"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "clip.mp4",
+          "output": "part.mp4",
+          "start": 2.5,
+          "duration": 4.5
+        }
+      ],
+      "limitations": "Requires FFmpeg codecs. Compression may increase size."
+    }
+  ]
+}

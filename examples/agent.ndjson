@@ -1,0 +1,3 @@
+{"id":1,"method":"hello","params":{"version":1}}
+{"id":2,"method":"tools.describe","params":{"operation":"text.count"}}
+{"id":3,"method":"invoke","params":{"operation":"text.count","input":{"text":"Hello, Scovil!"},"progress":true}}

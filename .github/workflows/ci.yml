@@ -1,0 +1,44 @@
+name: Scovil CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add rustfmt
+          cargo fmt --all -- --check
+      - name: Install external test engines
+        run: |
+          if ($IsWindows) { choco install ffmpeg poppler -y --no-progress }
+          else { sudo apt-get update && sudo apt-get install -y ffmpeg poppler-utils }
+          if ($LASTEXITCODE) { throw "FFmpeg setup failed" }
+          ffmpeg -version
+          ffprobe -version
+      - run: pdftoppm -v
+      - name: Build releases and per-package artifacts
+        run: ./scripts/release.ps1
+      - name: Check AI documentation against the compiled registry
+        run: ./scripts/agent-reference.ps1 -Check
+      - name: Test protocol, offline lifecycle and real conversions
+        run: |
+          $env:SCOVIL_TEST_REGISTRY = (Resolve-Path "dist/0.1.0/*/portable/registry/index.json").Path
+          cargo test --locked --workspace --release -- --include-ignored
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scovil-${{ matrix.os }}
+          path: |
+            dist/0.1.0/*/*.zip
+            dist/0.1.0/*/*.tar.gz
+            dist/0.1.0/*/portable/registry/

@@ -1,0 +1,10 @@
+/target/
+/dist/
+/.scovil/
+*.part
+.env
+.env.*
+!.env.example
+*.pdb
+.DS_Store
+Thumbs.db

@@ -1,0 +1,153 @@
+{
+  "packages": [
+    {
+      "channel": "stable",
+      "dependencies": [],
+      "description": "Length conversions in JavaScript",
+      "downloadBytes": 1612,
+      "engines": [],
+      "entry": "js",
+      "health": "compile",
+      "id": "utilities",
+      "installedBytes": 2681,
+      "languages": [],
+      "license": "MIT",
+      "models": [],
+      "network": false,
+      "notices": "LICENSE and THIRD-PARTY.txt",
+      "operations": [
+        {
+          "description": "Convert between metres, feet and kilometres",
+          "examples": [
+            {
+              "from": "m",
+              "to": "ft",
+              "value": 1.2
+            }
+          ],
+          "id": "units.convert",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "value",
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "limitations": "Floating point arithmetic.",
+          "outputSchema": {
+            "properties": {
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "optionalDependencies": [],
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "protocol": 1,
+      "resources": [],
+      "runtime": "^0.1",
+      "sha256": "3227694b05456b0f40f24ed2e0567f7bddd8026d68291c29e632c538f534c834",
+      "signature": null,
+      "target": "windows-x86_64",
+      "url": "utilities-0.1.0-windows-x86_64.zip",
+      "version": "0.1.0"
+    },
+    {
+      "channel": "stable",
+      "dependencies": [],
+      "description": "Length conversions in JavaScript",
+      "downloadBytes": 1612,
+      "engines": [],
+      "entry": "js",
+      "health": "compile",
+      "id": "utilities",
+      "installedBytes": 2681,
+      "languages": [],
+      "license": "MIT",
+      "models": [],
+      "network": false,
+      "notices": "LICENSE and THIRD-PARTY.txt",
+      "operations": [
+        {
+          "description": "Convert between metres, feet and kilometres",
+          "examples": [
+            {
+              "from": "m",
+              "to": "ft",
+              "value": 1.2
+            }
+          ],
+          "id": "units.convert",
+          "inputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "value",
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "limitations": "Floating point arithmetic.",
+          "outputSchema": {
+            "properties": {
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "optionalDependencies": [],
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "protocol": 1,
+      "resources": [],
+      "runtime": "^0.1",
+      "sha256": "3227694b05456b0f40f24ed2e0567f7bddd8026d68291c29e632c538f534c834",
+      "signature": null,
+      "target": "linux-x86_64",
+      "url": "utilities-0.1.0-windows-x86_64.zip",
+      "version": "0.1.0"
+    }
+  ],
+  "schema": 1
+}

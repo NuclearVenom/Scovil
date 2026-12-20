@@ -1,0 +1,205 @@
+{
+  "id": "archives",
+  "version": "0.1.0",
+  "protocol": 1,
+  "runtime": "^0.1",
+  "platforms": [
+    "windows-x86_64",
+    "linux-x86_64"
+  ],
+  "license": "MIT",
+  "notices": "LICENSE and THIRD-PARTY.txt",
+  "channel": "stable",
+  "network": false,
+  "dependencies": [],
+  "optionalDependencies": [],
+  "engines": [],
+  "resources": [],
+  "models": [],
+  "languages": [],
+  "health": "handshake",
+  "entry": "worker",
+  "description": "ZIP creation, inspection and selective extraction",
+  "operations": [
+    {
+      "id": "archive.create",
+      "description": "Create a ZIP from files and folders",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "entries": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "entries"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.txt"
+          ],
+          "output": "files.zip"
+        }
+      ],
+      "limitations": "No links, encryption or special files"
+    },
+    {
+      "id": "archive.list",
+      "description": "List ZIP members",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ]
+      },
+      "examples": [
+        {
+          "input": "files.zip"
+        }
+      ],
+      "limitations": "No directories, member output limited to 256 MiB."
+    },
+    {
+      "id": "archive.extract",
+      "description": "Extract one ZIP member to a chosen path",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "entry": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "entry",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "files.zip",
+          "entry": "a.txt",
+          "output": "restored.txt"
+        }
+      ],
+      "limitations": "No directories, member output limited to 256 MiB."
+    },
+    {
+      "id": "archive.extract-all",
+      "description": "Extract all members to a new folder",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "directory": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "directory"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "directory",
+          "files"
+        ]
+      },
+      "examples": [
+        {
+          "input": "archive.zip",
+          "directory": "restored"
+        }
+      ],
+      "limitations": "No links or encrypted entries. 512 MiB expanded limit."
+    }
+  ]
+}

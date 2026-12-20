@@ -1,0 +1,17 @@
+[package]
+name = "scovil-bundles"
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde_json.workspace = true
+scovil-worker.workspace = true
+image = {version="0.25",default-features=false,features=["png","jpeg","webp","bmp"]}
+lopdf = {version="0.48",default-features=false}
+csv = "1"
+zip.workspace = true

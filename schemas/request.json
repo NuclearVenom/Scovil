@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "method"
+  ],
+  "properties": {
+    "id": {
+      "type": [
+        "string",
+        "number"
+      ]
+    },
+    "method": {
+      "enum": [
+        "hello",
+        "tools.list",
+        "tools.describe",
+        "package.list",
+        "package.install",
+        "invoke",
+        "job.submit",
+        "job.status",
+        "job.cancel"
+      ]
+    },
+    "params": {
+      "type": "object"
+    }
+  }
+}

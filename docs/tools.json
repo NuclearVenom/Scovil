@@ -1,0 +1,4123 @@
+{
+  "name": "Scovil",
+  "version": "0.1.0",
+  "owner": "Ranasurya Ghosh",
+  "repository": "https://github.com/NuclearVenom/Scovil",
+  "protocol": 1,
+  "discovery": "scovil capabilities --json",
+  "operations": [
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Create a ZIP from files and folders",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.txt"
+          ],
+          "output": "files.zip"
+        }
+      ],
+      "id": "archive.create",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "No links, encryption or special files",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "entries": {
+            "type": "array"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "entries"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "archives",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Extract one ZIP member to a chosen path",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "entry": "a.txt",
+          "input": "files.zip",
+          "output": "restored.txt"
+        }
+      ],
+      "id": "archive.extract",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "entry",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "No directories, member output limited to 256 MiB.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "archives",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Extract all members to a new folder",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "directory": "restored",
+          "input": "archive.zip"
+        }
+      ],
+      "id": "archive.extract-all",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "directory"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "No links or encrypted entries. 512 MiB expanded limit.",
+      "outputSchema": {
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "directory",
+          "files"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "archives",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": false
+      },
+      "description": "List ZIP members",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "files.zip"
+        }
+      ],
+      "id": "archive.list",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "No directories, member output limited to 256 MiB.",
+      "outputSchema": {
+        "properties": {
+          "entries": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "archives",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Convert CSV to a JSON array of string records",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "table.csv",
+          "output": "records.json"
+        }
+      ],
+      "id": "csv.json",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8, header row, string fields.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          },
+          "records": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "records"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "data",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": false
+      },
+      "description": "Read CSV as a header and rows",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "table.csv"
+        }
+      ],
+      "id": "csv.read",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8, header row, string fields.",
+      "outputSchema": {
+        "properties": {
+          "headers": {
+            "type": "array"
+          },
+          "rows": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "headers",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "data",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Parse and pretty-print JSON",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "text": "{\"a\":1}"
+        }
+      ],
+      "id": "data.format",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Select a JSON value using RFC 6901",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "pointer": "/id",
+          "text": "{\"id\":42}"
+        }
+      ],
+      "id": "data.pointer",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pointer": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "pointer"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Check JSON syntax and return parser diagnostics",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "text": "[1,2]"
+        }
+      ],
+      "id": "data.validate",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": false
+      },
+      "description": "Compare two files byte for byte",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.txt"
+          ]
+        }
+      ],
+      "id": "fs.compare",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "inputs"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "equal": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "equal"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": true
+      },
+      "description": "Copy one file",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "file.txt",
+          "output": "copy.txt"
+        }
+      ],
+      "id": "fs.copy",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": true
+      },
+      "description": "Permanently remove specified files",
+      "dryRun": true,
+      "engines": [],
+      "examples": [
+        {
+          "confirm": true,
+          "inputs": [
+            "a.txt"
+          ]
+        }
+      ],
+      "id": "fs.delete",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "type": "boolean"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "inputs",
+          "confirm"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Explicit regular files only. Same-volume moves. Partial batches report each file.",
+      "outputSchema": {
+        "properties": {
+          "results": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": false
+      },
+      "description": "Group identical files after digest and byte comparison",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.txt"
+          ]
+        }
+      ],
+      "id": "fs.duplicates",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "inputs"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "groups": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": false
+      },
+      "description": "Recursively list regular files",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "extensions": [
+            "png"
+          ],
+          "root": "."
+        }
+      ],
+      "id": "fs.find",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "extensions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Skips symlinks, 10000 entries",
+      "outputSchema": {
+        "properties": {
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": false
+      },
+      "description": "Read file metadata",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "file.txt"
+        }
+      ],
+      "id": "fs.inspect",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "directory": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bytes",
+          "directory"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": true
+      },
+      "description": "Concatenate files in the specified order",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.txt"
+          ],
+          "output": "both.txt"
+        }
+      ],
+      "id": "fs.join",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": false
+      },
+      "description": "List one directory",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "root": "."
+        }
+      ],
+      "id": "fs.list",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": true
+      },
+      "description": "Move files into an existing folder",
+      "dryRun": true,
+      "engines": [],
+      "examples": [
+        {
+          "destination": "folder",
+          "inputs": [
+            "a.txt"
+          ]
+        }
+      ],
+      "id": "fs.move",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "destination": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "inputs",
+          "destination"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Explicit regular files only. Same-volume moves. Partial batches report each file.",
+      "outputSchema": {
+        "properties": {
+          "results": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": true
+      },
+      "description": "Group files by extension in a folder",
+      "dryRun": true,
+      "engines": [],
+      "examples": [
+        {
+          "destination": "folder",
+          "inputs": [
+            "a.txt",
+            "b.jpg"
+          ]
+        }
+      ],
+      "id": "fs.organize",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "destination": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "inputs",
+          "destination"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Explicit regular files only. Same-volume moves. Partial batches report each file.",
+      "outputSchema": {
+        "properties": {
+          "results": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": false
+      },
+      "description": "Read a byte range as Base64 and hex",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "file.txt",
+          "length": 16,
+          "offset": 0
+        }
+      ],
+      "id": "fs.range",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "length": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "offset",
+          "length"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "At most 1 MiB",
+      "outputSchema": {
+        "properties": {
+          "base64": {
+            "type": "string"
+          },
+          "hex": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "base64",
+          "hex"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": true
+      },
+      "description": "Rename one file or number a batch with a prefix",
+      "dryRun": true,
+      "engines": [],
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.txt"
+          ],
+          "prefix": "report-"
+        }
+      ],
+      "id": "fs.rename",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "dryRun": {
+            "type": "boolean"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inputs"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Explicit regular files only. Same-volume moves. Partial batches report each file.",
+      "outputSchema": {
+        "properties": {
+          "results": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": false
+      },
+      "description": "Compute a SHA-256 digest",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "file.txt"
+        }
+      ],
+      "id": "fs.sha256",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": false
+      },
+      "description": "Check a file against a SHA-256 digest",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "file.txt",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "id": "fs.verify",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "actual": {
+            "type": "string"
+          },
+          "matches": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "matches",
+          "actual"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Resize or convert multiple images into a new folder",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "directory": "photos",
+          "format": "jpg",
+          "inputs": [
+            "one.png",
+            "two.png"
+          ],
+          "quality": 85,
+          "size": 100000,
+          "width": 800
+        }
+      ],
+      "id": "image.batch",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "quality": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inputs",
+          "directory"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "JPEG targets may reduce resolution. Metadata discarded.",
+      "outputSchema": {
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "directory",
+          "files"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "images",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Encode JPEG with quality or a hard byte limit",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "photo.png",
+          "output": "small.jpg",
+          "quality": 85,
+          "size": 100000
+        }
+      ],
+      "id": "image.compress",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "quality": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "JPEG targets may reduce resolution. Metadata discarded.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "images",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Re-encode a raster image",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "photo.png"
+        }
+      ],
+      "id": "image.convert",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "images",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Crop a rectangle",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "height": 50,
+          "input": "photo.jpg",
+          "output": "crop.png",
+          "width": 50,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "id": "image.crop",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "height": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "images",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Mirror horizontally",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "mirror.jpg"
+        }
+      ],
+      "id": "image.flip",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "images",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": false
+      },
+      "description": "Read raster dimensions",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "photo.jpg"
+        }
+      ],
+      "id": "image.info",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded.",
+      "outputSchema": {
+        "properties": {
+          "height": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "images",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Make the connected background transparent",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "clear.png",
+          "tolerance": 25
+        }
+      ],
+      "id": "image.remove-background",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "tolerance": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Uses the top-left pixel and channel tolerance. Solid backgrounds only, PNG output.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "images",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Fit inside a bounding box",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "height": 600,
+          "input": "photo.jpg",
+          "output": "small.png",
+          "width": 800
+        }
+      ],
+      "id": "image.resize",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "height": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "width": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "width"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "images",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Rotate clockwise by a quarter turn",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "rotated.png"
+        }
+      ],
+      "id": "image.rotate",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "width",
+          "height"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "images",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Composite a logo onto a photo",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "marked.png",
+          "overlay": "logo.png",
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "id": "image.watermark",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overlay": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "overlay",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Original logo dimensions. Defaults to bottom right.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "images",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Encode H.264 and AAC MP4",
+      "dryRun": false,
+      "engines": [
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "examples": [
+        {
+          "input": "clip.mp4",
+          "output": "compact.mp4",
+          "quality": "medium"
+        }
+      ],
+      "id": "media.compress",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "quality": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Requires FFmpeg codecs. Compression may increase size.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "media",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Extract the first video frame as PNG",
+      "dryRun": false,
+      "engines": [
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "examples": [
+        {
+          "input": "clip.mp4",
+          "output": "frame.png"
+        }
+      ],
+      "id": "media.frame",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "FFmpeg and FFprobe on PATH, local inputs only.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "media",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Encode first audio track as MP3",
+      "dryRun": false,
+      "engines": [
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "examples": [
+        {
+          "input": "clip.mp4",
+          "output": "sound.mp3"
+        }
+      ],
+      "id": "media.mp3",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Requires FFmpeg codecs. Compression may increase size.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "media",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": false
+      },
+      "description": "Inspect local media streams and container",
+      "dryRun": false,
+      "engines": [
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "examples": [
+        {
+          "input": "clip.mp4"
+        }
+      ],
+      "id": "media.probe",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "FFmpeg and FFprobe on PATH, local inputs only.",
+      "outputSchema": {
+        "properties": {
+          "format": {
+            "type": "object"
+          },
+          "streams": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "streams",
+          "format"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "media",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Trim MP4, MP3 or WAV in seconds",
+      "dryRun": false,
+      "engines": [
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "examples": [
+        {
+          "duration": 4.5,
+          "input": "clip.mp4",
+          "output": "part.mp4",
+          "start": 2.5
+        }
+      ],
+      "id": "media.trim",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "duration": {
+            "type": "number"
+          },
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "start",
+          "duration"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Requires FFmpeg codecs. Compression may increase size.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "media",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Decode the first audio stream to PCM WAV",
+      "dryRun": false,
+      "engines": [
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "examples": [
+        {
+          "input": "clip.mp4",
+          "output": "track.wav"
+        }
+      ],
+      "id": "media.wav",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "FFmpeg and FFprobe on PATH, local inputs only.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "media",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Prune unused objects and losslessly compress streams",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "book.pdf",
+          "output": "compact.pdf"
+        }
+      ],
+      "id": "pdf.compress",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Remove listed pages",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "book.pdf",
+          "output": "short.pdf",
+          "pages": "2,4-6"
+        }
+      ],
+      "id": "pdf.delete",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "pages": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "pages",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Keep a contiguous page range",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "first": 1,
+          "input": "book.pdf",
+          "last": 2,
+          "output": "excerpt.pdf"
+        }
+      ],
+      "id": "pdf.extract",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "first": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "string"
+          },
+          "last": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "first",
+          "last"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted PDFs only. No OCR, layout guarantees or redaction.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "pages"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Place each image on its own PDF page",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "inputs": [
+            "one.png",
+            "two.jpg"
+          ],
+          "output": "photos.pdf"
+        }
+      ],
+      "id": "pdf.from-images",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": false
+      },
+      "description": "Count pages and inspect PDF version",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "book.pdf"
+        }
+      ],
+      "id": "pdf.info",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted PDFs only. No OCR, layout guarantees or redaction.",
+      "outputSchema": {
+        "properties": {
+          "pages": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pages",
+          "version"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Combine documents in input order",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "inputs": [
+            "one.pdf",
+            "two.pdf"
+          ],
+          "output": "merged.pdf"
+        }
+      ],
+      "id": "pdf.merge",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Render all pages to PNG using Poppler",
+      "dryRun": false,
+      "engines": [
+        "pdftoppm"
+      ],
+      "examples": [
+        {
+          "directory": "rendered",
+          "dpi": 144,
+          "input": "book.pdf"
+        }
+      ],
+      "id": "pdf.render",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "dpi": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "directory"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction.",
+      "outputSchema": {
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "directory",
+          "files"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Apply a complete one-based permutation",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "book.pdf",
+          "output": "ordered.pdf",
+          "pages": "3,1-2"
+        }
+      ],
+      "id": "pdf.reorder",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "pages": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "pages",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Set clockwise page rotation in degrees",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "degrees": 90,
+          "input": "book.pdf",
+          "output": "rotated.pdf"
+        }
+      ],
+      "id": "pdf.rotate",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "degrees": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "degrees"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted PDFs only. No OCR, layout guarantees or redaction.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          },
+          "pages": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "pages"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Write one PDF per page",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "directory": "pages",
+          "input": "book.pdf"
+        }
+      ],
+      "id": "pdf.split",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "directory"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted static documents. No guarantee for forms, bookmarks, signatures or size reduction.",
+      "outputSchema": {
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "directory",
+          "files"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": false
+      },
+      "description": "Extract embedded text from all pages",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "book.pdf"
+        }
+      ],
+      "id": "pdf.text",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Unencrypted PDFs only. No OCR, layout guarantees or redaction.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": true,
+        "read": true,
+        "write": true
+      },
+      "description": "Export embedded text into an editable Word file",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "report.pdf",
+          "output": "text.docx"
+        }
+      ],
+      "id": "pdf.text-docx",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text only. No formatting, image recovery, OCR or layout preservation.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "pdf",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Report OS and architecture",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {}
+      ],
+      "id": "system.info",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "arch": {
+            "type": "string"
+          },
+          "os": {
+            "type": "string"
+          },
+          "threads": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "os",
+          "arch",
+          "threads"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Encode UTF-8 or decode Base64 into UTF-8",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "decode": false,
+          "text": "hello"
+        }
+      ],
+      "id": "text.base64",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "decode": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Trim line endings and trailing whitespace",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "text": "hello  \r\nworld\t"
+        }
+      ],
+      "id": "text.clean",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Count lines, words and Unicode scalar values",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "text": "hello world"
+        }
+      ],
+      "id": "text.count",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "characters": {
+            "type": "integer"
+          },
+          "lines": {
+            "type": "integer"
+          },
+          "words": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "words",
+          "characters"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Normalize line breaks using lf or crlf",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "style": "lf",
+          "text": "one\r\ntwo"
+        }
+      ],
+      "id": "text.eol",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "style": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "style"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": true,
+        "write": false
+      },
+      "description": "Read UTF-8",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "input": "file.txt"
+        }
+      ],
+      "id": "text.read",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Replace literal matches",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "pattern": "h",
+          "replacement": "H",
+          "text": "hello"
+        }
+      ],
+      "id": "text.replace",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pattern": {
+            "type": "string"
+          },
+          "replacement": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "pattern",
+          "replacement"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Find regular expression matches",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "pattern": "[a-z]+",
+          "text": "hello"
+        }
+      ],
+      "id": "text.search",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pattern": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "pattern"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "matches": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Sort lines and optionally deduplicate",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "text": "b\na\nb",
+          "unique": true
+        }
+      ],
+      "id": "text.sort",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "unique": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Decode UTF-8 percent escapes in a URL component",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "text": "hello%20world"
+        }
+      ],
+      "id": "text.urldecode",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Percent-encode a UTF-8 string as a URL component",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "text": "hello world"
+        }
+      ],
+      "id": "text.urlencode",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": true
+      },
+      "description": "Write UTF-8",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "output": "hello.txt",
+          "text": "hello"
+        }
+      ],
+      "id": "text.write",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "output"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Read milliseconds since the Unix epoch",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {}
+      ],
+      "id": "time.now",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "UTF-8 paths and text. File lists use explicit paths.",
+      "outputSchema": {
+        "properties": {
+          "milliseconds": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "milliseconds"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Wait for a cancellable interval",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "ms": 100
+        }
+      ],
+      "id": "time.sleep",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ms"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB.",
+      "outputSchema": {
+        "properties": {
+          "ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ms"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "core",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    },
+    {
+      "cancellation": true,
+      "capabilities": {
+        "network": false,
+        "process": false,
+        "read": false,
+        "write": false
+      },
+      "description": "Convert between metres, feet and kilometres",
+      "dryRun": false,
+      "engines": [],
+      "examples": [
+        {
+          "from": "m",
+          "to": "ft",
+          "value": 1.2
+        }
+      ],
+      "id": "units.convert",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "inputVersion": 1,
+      "limitations": "Floating point arithmetic.",
+      "outputSchema": {
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "type": "object"
+      },
+      "outputVersion": 1,
+      "package": "utilities",
+      "platforms": [
+        "windows-x86_64",
+        "linux-x86_64"
+      ],
+      "progress": "lifecycle",
+      "resources": []
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "data",
+  "version": "0.1.0",
+  "protocol": 1,
+  "runtime": "^0.1",
+  "platforms": [
+    "windows-x86_64",
+    "linux-x86_64"
+  ],
+  "license": "MIT",
+  "notices": "LICENSE and THIRD-PARTY.txt",
+  "channel": "stable",
+  "network": false,
+  "dependencies": [],
+  "optionalDependencies": [],
+  "engines": [],
+  "resources": [],
+  "models": [],
+  "languages": [],
+  "health": "handshake",
+  "entry": "worker",
+  "description": "CSV reader and JSON export",
+  "operations": [
+    {
+      "id": "csv.read",
+      "description": "Read CSV as a header and rows",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "headers": {
+            "type": "array"
+          },
+          "rows": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "headers",
+          "rows"
+        ]
+      },
+      "examples": [
+        {
+          "input": "table.csv"
+        }
+      ],
+      "limitations": "UTF-8, header row, string fields."
+    },
+    {
+      "id": "csv.json",
+      "description": "Convert CSV to a JSON array of string records",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "records": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "records"
+        ]
+      },
+      "examples": [
+        {
+          "input": "table.csv",
+          "output": "records.json"
+        }
+      ],
+      "limitations": "UTF-8, header row, string fields."
+    }
+  ]
+}

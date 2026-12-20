@@ -1,0 +1,68 @@
+{
+  "id": "utilities",
+  "version": "0.1.0",
+  "protocol": 1,
+  "runtime": "^0.1",
+  "platforms": [
+    "windows-x86_64",
+    "linux-x86_64"
+  ],
+  "license": "MIT",
+  "notices": "LICENSE and THIRD-PARTY.txt",
+  "channel": "stable",
+  "network": false,
+  "dependencies": [],
+  "optionalDependencies": [],
+  "engines": [],
+  "resources": [],
+  "models": [],
+  "languages": [],
+  "health": "compile",
+  "entry": "js",
+  "description": "Length conversions in JavaScript",
+  "operations": [
+    {
+      "id": "units.convert",
+      "description": "Convert between metres, feet and kilometres",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "from",
+          "to"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "examples": [
+        {
+          "value": 1.2,
+          "from": "m",
+          "to": "ft"
+        }
+      ],
+      "limitations": "Floating point arithmetic."
+    }
+  ]
+}

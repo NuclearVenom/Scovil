@@ -1,0 +1,580 @@
+{
+  "id": "images",
+  "version": "0.1.0",
+  "protocol": 1,
+  "runtime": "^0.1",
+  "platforms": [
+    "windows-x86_64",
+    "linux-x86_64"
+  ],
+  "license": "MIT",
+  "notices": "LICENSE and THIRD-PARTY.txt",
+  "channel": "stable",
+  "network": false,
+  "dependencies": [],
+  "optionalDependencies": [],
+  "engines": [],
+  "resources": [],
+  "models": [],
+  "languages": [],
+  "health": "handshake",
+  "entry": "worker",
+  "description": "Raster transformations with image 0.25",
+  "operations": [
+    {
+      "id": "image.watermark",
+      "description": "Composite a logo onto a photo",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "overlay": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "overlay",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "overlay": "logo.png",
+          "output": "marked.png",
+          "x": 10,
+          "y": 10
+        }
+      ],
+      "limitations": "Original logo dimensions. Defaults to bottom right."
+    },
+    {
+      "id": "image.remove-background",
+      "description": "Make the connected background transparent",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "tolerance": {
+            "type": "integer"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "clear.png",
+          "tolerance": 25
+        }
+      ],
+      "limitations": "Uses the top-left pixel and channel tolerance. Solid backgrounds only, PNG output."
+    },
+    {
+      "id": "image.info",
+      "description": "Read raster dimensions",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height"
+        ]
+      },
+      "examples": [
+        {
+          "input": "photo.jpg"
+        }
+      ],
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded."
+    },
+    {
+      "id": "image.resize",
+      "description": "Fit inside a bounding box",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "width"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "width",
+          "height"
+        ]
+      },
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "small.png",
+          "width": 800,
+          "height": 600
+        }
+      ],
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded."
+    },
+    {
+      "id": "image.convert",
+      "description": "Re-encode a raster image",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "width",
+          "height"
+        ]
+      },
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "photo.png"
+        }
+      ],
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded."
+    },
+    {
+      "id": "image.rotate",
+      "description": "Rotate clockwise by a quarter turn",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "width",
+          "height"
+        ]
+      },
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "rotated.png"
+        }
+      ],
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded."
+    },
+    {
+      "id": "image.crop",
+      "description": "Crop a rectangle",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output",
+          "x",
+          "y",
+          "width",
+          "height"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "width",
+          "height"
+        ]
+      },
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "crop.png",
+          "x": 0,
+          "y": 0,
+          "width": 50,
+          "height": 50
+        }
+      ],
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded."
+    },
+    {
+      "id": "image.flip",
+      "description": "Mirror horizontally",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes",
+          "width",
+          "height"
+        ]
+      },
+      "examples": [
+        {
+          "input": "photo.jpg",
+          "output": "mirror.jpg"
+        }
+      ],
+      "limitations": "PNG, JPEG, BMP, WebP. First frame only, metadata discarded."
+    },
+    {
+      "id": "image.compress",
+      "description": "Encode JPEG with quality or a hard byte limit",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "quality": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "photo.png",
+          "output": "small.jpg",
+          "quality": 85,
+          "size": 100000
+        }
+      ],
+      "limitations": "JPEG targets may reduce resolution. Metadata discarded."
+    },
+    {
+      "id": "image.batch",
+      "description": "Resize or convert multiple images into a new folder",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "directory": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "format": {
+            "type": "string"
+          },
+          "quality": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inputs",
+          "directory"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "directory",
+          "files"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "one.png",
+            "two.png"
+          ],
+          "directory": "photos",
+          "width": 800,
+          "format": "jpg",
+          "quality": 85,
+          "size": 100000
+        }
+      ],
+      "limitations": "JPEG targets may reduce resolution. Metadata discarded."
+    }
+  ]
+}

@@ -1,0 +1,1227 @@
+{
+  "id": "core",
+  "version": "0.1.0",
+  "protocol": 1,
+  "runtime": "^0.1",
+  "platforms": [
+    "windows-x86_64",
+    "linux-x86_64"
+  ],
+  "license": "MIT",
+  "notices": "LICENSE and THIRD-PARTY.txt",
+  "channel": "stable",
+  "network": false,
+  "dependencies": [],
+  "optionalDependencies": [],
+  "engines": [],
+  "resources": [],
+  "models": [],
+  "languages": [],
+  "health": "handshake",
+  "entry": "builtin",
+  "description": "Native filesystem, text, system and workflow tools",
+  "operations": [
+    {
+      "id": "fs.find",
+      "description": "Recursively list regular files",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "type": "string"
+          },
+          "extensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "root"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ]
+      },
+      "examples": [
+        {
+          "root": ".",
+          "extensions": [
+            "png"
+          ]
+        }
+      ],
+      "limitations": "Skips symlinks, 10000 entries"
+    },
+    {
+      "id": "fs.list",
+      "description": "List one directory",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ]
+      },
+      "examples": [
+        {
+          "root": "."
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "fs.inspect",
+      "description": "Read file metadata",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "bytes": {
+            "type": "integer"
+          },
+          "directory": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bytes",
+          "directory"
+        ]
+      },
+      "examples": [
+        {
+          "input": "file.txt"
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "fs.copy",
+      "description": "Copy one file",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "input": "file.txt",
+          "output": "copy.txt"
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "fs.sha256",
+      "description": "Compute a SHA-256 digest",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha256"
+        ]
+      },
+      "examples": [
+        {
+          "input": "file.txt"
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "fs.range",
+      "description": "Read a byte range as Base64 and hex",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "length": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "input",
+          "offset",
+          "length"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "base64": {
+            "type": "string"
+          },
+          "hex": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "base64",
+          "hex"
+        ]
+      },
+      "examples": [
+        {
+          "input": "file.txt",
+          "offset": 0,
+          "length": 16
+        }
+      ],
+      "limitations": "At most 1 MiB"
+    },
+    {
+      "id": "text.read",
+      "description": "Read UTF-8",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "input": "file.txt"
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "text.write",
+      "description": "Write UTF-8",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "text": "hello",
+          "output": "hello.txt"
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "text.count",
+      "description": "Count lines, words and Unicode scalar values",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "integer"
+          },
+          "words": {
+            "type": "integer"
+          },
+          "characters": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "words",
+          "characters"
+        ]
+      },
+      "examples": [
+        {
+          "text": "hello world"
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "text.replace",
+      "description": "Replace literal matches",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          },
+          "replacement": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "pattern",
+          "replacement"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "text": "hello",
+          "pattern": "h",
+          "replacement": "H"
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "text.search",
+      "description": "Find regular expression matches",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "pattern": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "pattern"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "matches"
+        ]
+      },
+      "examples": [
+        {
+          "text": "hello",
+          "pattern": "[a-z]+"
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "text.sort",
+      "description": "Sort lines and optionally deduplicate",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "unique": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "text": "b\na\nb",
+          "unique": true
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "text.base64",
+      "description": "Encode UTF-8 or decode Base64 into UTF-8",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "decode": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "text": "hello",
+          "decode": false
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "data.format",
+      "description": "Parse and pretty-print JSON",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "text": "{\"a\":1}"
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "system.info",
+      "description": "Report OS and architecture",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "os": {
+            "type": "string"
+          },
+          "arch": {
+            "type": "string"
+          },
+          "threads": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "os",
+          "arch",
+          "threads"
+        ]
+      },
+      "examples": [
+        {}
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "time.sleep",
+      "description": "Wait for a cancellable interval",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ms"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ms": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ms"
+        ]
+      },
+      "examples": [
+        {
+          "ms": 100
+        }
+      ],
+      "limitations": "Text and JSON use UTF-8. Text reads capped at 8 MiB."
+    },
+    {
+      "id": "fs.verify",
+      "description": "Check a file against a SHA-256 digest",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "sha256"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "boolean"
+          },
+          "actual": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "matches",
+          "actual"
+        ]
+      },
+      "examples": [
+        {
+          "input": "file.txt",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "fs.compare",
+      "description": "Compare two files byte for byte",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "inputs"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "equal": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "equal"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.txt"
+          ]
+        }
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "fs.join",
+      "description": "Concatenate files in the specified order",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "output": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "output"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "output",
+          "bytes"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.txt"
+          ],
+          "output": "both.txt"
+        }
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "fs.duplicates",
+      "description": "Group identical files after digest and byte comparison",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "inputs"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.txt"
+          ]
+        }
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "text.clean",
+      "description": "Trim line endings and trailing whitespace",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "text": "hello  \r\nworld\t"
+        }
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "text.eol",
+      "description": "Normalize line breaks using lf or crlf",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "style"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "text": "one\r\ntwo",
+          "style": "lf"
+        }
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "text.urlencode",
+      "description": "Percent-encode a UTF-8 string as a URL component",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "text": "hello world"
+        }
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "text.urldecode",
+      "description": "Decode UTF-8 percent escapes in a URL component",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "text": "hello%20world"
+        }
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "data.pointer",
+      "description": "Select a JSON value using RFC 6901",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "pointer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "pointer"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "examples": [
+        {
+          "text": "{\"id\":42}",
+          "pointer": "/id"
+        }
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "data.validate",
+      "description": "Check JSON syntax and return parser diagnostics",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid"
+        ]
+      },
+      "examples": [
+        {
+          "text": "[1,2]"
+        }
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "time.now",
+      "description": "Read milliseconds since the Unix epoch",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "milliseconds": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "milliseconds"
+        ]
+      },
+      "examples": [
+        {}
+      ],
+      "limitations": "UTF-8 paths and text. File lists use explicit paths."
+    },
+    {
+      "id": "fs.move",
+      "description": "Move files into an existing folder",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "destination": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "destination"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "a.txt"
+          ],
+          "destination": "folder"
+        }
+      ],
+      "limitations": "Explicit regular files only. Same-volume moves. Partial batches report each file."
+    },
+    {
+      "id": "fs.rename",
+      "description": "Rename one file or number a batch with a prefix",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.txt"
+          ],
+          "prefix": "report-"
+        }
+      ],
+      "limitations": "Explicit regular files only. Same-volume moves. Partial batches report each file."
+    },
+    {
+      "id": "fs.organize",
+      "description": "Group files by extension in a folder",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "destination": {
+            "type": "string"
+          },
+          "dryRun": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "destination"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "a.txt",
+            "b.jpg"
+          ],
+          "destination": "folder"
+        }
+      ],
+      "limitations": "Explicit regular files only. Same-volume moves. Partial batches report each file."
+    },
+    {
+      "id": "fs.delete",
+      "description": "Permanently remove specified files",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "dryRun": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputs",
+          "confirm"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "examples": [
+        {
+          "inputs": [
+            "a.txt"
+          ],
+          "confirm": true
+        }
+      ],
+      "limitations": "Explicit regular files only. Same-volume moves. Partial batches report each file."
+    }
+  ]
+}
