@@ -15,7 +15,7 @@
   api.describe = id => tools.find(t => t.id === id);
   api.import = name => {
     const exports = Object.create(null);
-    for (const tool of tools.filter(t => t.package === name && t.available)) {
+    for (const tool of tools.filter(t => t.package === name && (t.available || t.onDemand))) {
       exports[tool.id] = input => invoke(tool.id, input);
     }
     if (!Object.keys(exports).length) throw Error("No installed operations for " + name);

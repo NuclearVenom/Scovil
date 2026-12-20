@@ -6,41 +6,46 @@
 
 [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Citation](CITATION.cff)
 
-Start with [everyday commands](docs/QUICKSTART.md) for PDFs, size-limited JPEGs, batch images, ZIP folders, file management and media. Download or build the matching 0.1.0 packages.
+Scovil runs 66 operations through a local Manager. Use the same commands from a terminal, QuickJS, NDJSON or MCP. No model, Node.js, Python or account is required. See the [everyday commands](docs/QUICKSTART.md) and [capability matrix](docs/CAPABILITIES.md).
 
-Scovil runs local file and text operations, QuickJS scripts, and separately installed tools. The executable is `scovil`. No model, Node.js, Python or account is required. This is a development release. Check [the capability matrix](docs/CAPABILITIES.md) before choosing a package.
+## Choose your installation
 
-For PDF rendering install Poppler (pdftoppm). Media requires FFmpeg and FFprobe. These external engines must be on PATH. The other everyday operations work offline without those engines.
+| Distribution | Fresh installation | During a task |
+|---|---|---|
+| **Core** | Manager and all seven packages | Calls installed workers directly, without checking for missing tools or downloading replacements. |
+| **Air** | Manager and a catalog of release URLs and checksums, zero tool packages | Uses local workers first. Downloads missing packages for the task, then deletes the temporary copies. |
+
+Both process documents on your device. Air requests package archives over HTTPS. Keep the trusted `air.json` beside the executable. Core includes its own portable `.scovil` directory. Keep it and `portable.flag` with the executable. Media needs FFmpeg and FFprobe on PATH. PDF rendering needs Poppler pdftoppm. These external engines are separate from the seven Scovil packages.
 
 ## Start with the executable
 
-Unpack the core or portable release. Run the following from its directory with PowerShell 7 on Windows. On Linux use `./scovil` as well. The portable archive includes an offline registry. The core archive has no packages.
+Extract one archive into a fresh folder. In PowerShell 7 or Bash run
 
-```powershell
-./scovil --version
-./scovil init
-./scovil text.count '{"text":"one two three"}'
-./scovil pdf --help
-./scovil tools describe text.write --json
-./scovil eval 'await scovil.text.count({text:"one two"})'
+```sh
+./scovil status
 ./scovil capabilities --json
-```
-
-In the portable distribution, install only what you need.
-
-```powershell
-./scovil registry add local ./registry/index.json
-./scovil package search image
-./scovil init --profile documents
-./scovil package install images pdf
+./scovil pdf --help
+./scovil text count "one two three"
 ./scovil image compress photo.jpg --size 100kb
 ./scovil pdf merge a.pdf b.pdf -o merged.pdf
-./scovil image.resize '{"input":"photo.jpg","output":"small.png","width":800}'
-./scovil pdf.info '{"input":"book.pdf"}'
-./scovil doctor --json
+./scovil eval 'await scovil.text.count({text:"one two"})'
 ```
 
-Input files must exist. Output parents must already exist. Existing outputs are preserved unless you pass `"overwrite":true` in the input. Run `scovil invoke OPERATION JSON` for explicit dispatch. Prefer global flags before the operation identifier. All successful CLI results are JSON. `--json` selects compact output and suppresses installation prompts. Failures go to stderr with a nonzero exit code.
+Air can keep selected packages between tasks. The primary list starts empty. You can also install the full set and switch modes.
+
+```sh
+./scovil primary list
+./scovil primary install
+./scovil package install basics pdf images
+./scovil package list
+./scovil package remove images
+./scovil init --mode core
+./scovil init --mode air
+```
+
+Switching to Air preserves installed packages. Remove any you no longer want. A fresh Air installation uses the release catalog once its ZIPs are published. For local development use the registry below. Read [Manager behavior and trust](docs/MANAGER.md) before enabling Air for an agent.
+
+Input files must exist. Output parents must already exist. Existing outputs are preserved unless you pass `"overwrite":true` in the input. Run `scovil invoke OPERATION JSON` for explicit dispatch. Prefer global flags before the operation identifier. All successful CLI results are JSON. `--json` selects compact output. Failures go to stderr with a nonzero exit code.
 
 The global `--offline` flag disables HTTP registry and artifact retrieval. Local ZIPs work offline. `--portable` or a sibling `portable.flag` selects the executable's .scovil directory. Otherwise SCOVIL_HOME overrides %LOCALAPPDATA%/Scovil or $XDG_DATA_HOME/scovil (default ~/.local/share/scovil). Keep that directory private and writable. No administrator privileges are needed.
 
@@ -54,7 +59,7 @@ cargo build --locked --release --workspace
 $env:SCOVIL_TEST_REGISTRY = (Resolve-Path target/release-registry/index.json).Path
 cargo test --locked --release --workspace -- --include-ignored
 ./target/release/scovil registry add dev target/release-registry/index.json
-./target/release/scovil package install images
+./target/release/scovil package install basics images
 ./target/release/scovil run examples/workflow.js ./input ./output
 ```
 
@@ -64,7 +69,7 @@ cargo build --locked --release --workspace
 SCOVIL_TEST_REGISTRY="$PWD/target/release-registry/index.json" cargo test --locked --release --workspace -- --include-ignored
 ```
 
-`cargo build --release --locked` alone builds the CLI and core. The repository's small [sample index](registry/index.json) provides only the utilities JavaScript package. The packer generates an index for all six optional packages from a workspace build. Use a separate SCOVIL_HOME to experiment with different registries that publish the same IDs.
+`cargo build --release --locked` alone builds the Manager. The repository's small [sample index](registry/index.json) provides only the utilities JavaScript package. The packer generates an index for all seven packages from a workspace build. Use a separate SCOVIL_HOME to experiment with different registries that publish the same IDs.
 
 ## Scripts and agents
 
@@ -79,17 +84,15 @@ Only run trusted scripts and workers. A workspace checks host paths. It cannot c
 
 ## Distribution and registry
 
-Version 0.1.0 builds go into `dist/0.1.0/windows-x86_64` or `dist/0.1.0/linux-x86_64`. The portable build contains a matching registry and can be used without publishing anything. The bundled Quick Start covers installation and every new command.
+Run `pwsh ./scripts/release.ps1` on each target. This creates Core and Air archives, seven worker ZIPs and a platform index under `dist/0.1.0/<target>`. Test with `publish/local.json`. With both target folders in place, run `pwsh ./scripts/release-assets.ps1`. It verifies the fourteen package ZIPs and creates a combined index and SHA256SUMS. Attach all files inside `dist/0.1.0/github-release` to GitHub Release `v0.1.0`. Keep the original filenames. The scripts never publish or push.
 
-`pwsh ./scripts/release.ps1` from the project root produces a core archive, a portable archive and individually installable ZIPs under dist. To assemble a selected offline bundle from a PowerShell session run `./scripts/release.ps1 -Packages images,pdf,utilities`. Start with a fresh output directory. The optional `-BaseUrl` builds an additional index pointing to remote assets. The script assembles local files only.
-
-Once a release includes the combined index, use `scovil registry add official https://github.com/NuclearVenom/Scovil/releases/latest/download/index.json`. Pushing source alone does not publish a registry. Review [package format, registry trust, updates and rollback](docs/PACKAGES.md) first.
+See [package format, trust and recovery](docs/PACKAGES.md). Every Air distribution pins the hashes of the exact ZIPs produced alongside it.
 
 ## Repository
 
 | Location | Responsibility |
 |---|---|
-| crates/core | Shared catalog, policy and dispatch, package transactions, native operations, QuickJS and worker supervision |
+| crates/core | Shared catalog, policy and dispatch, Manager, package transactions, QuickJS and worker supervision |
 | crates/cli | Clap entry point, custom stdio service and official Rust MCP SDK adapter |
 | crates/worker and crates/bundles | Worker protocol and individually linked executables |
 | crates/pack | Registry and ZIP generator |

@@ -2,17 +2,16 @@
 
 Developed and owned by [Ranasurya Ghosh](https://github.com/NuclearVenom). [Scovil on GitHub](https://github.com/NuclearVenom/Scovil) · MIT license.
 
-Open a terminal in the extracted portable folder. In PowerShell 7 or Bash run
+Extract the full archive into a private folder. Core includes all seven tool packages and runs offline. Air includes only the Manager and its catalog. Air downloads missing workers for each task and removes them afterwards. Keep air.json beside the Air executable. In PowerShell 7 or Bash run
 
 ```sh
 ./scovil --version
-./scovil --offline registry add local registry/index.json
-./scovil --offline package install pdf images archives
+./scovil status
 ./scovil pdf --help
 ./scovil image compress --help
 ```
 
-The portable edition includes the offline registry. The core edition can use the index from a portable distribution or a trusted release URL. Use a fresh folder for 0.1.0 so that earlier workers and registry paths do not override the new catalog. Portable settings and workers live in .scovil beside the executable. Only install code you trust.
+In Air, keep frequently used workers with `./scovil package install basics images pdf` and remove one with `./scovil package remove pdf`. Use `./scovil primary list` and `./scovil primary install` for the primary selection, currently empty. Switch with `./scovil init --mode core` or `./scovil init --mode air`. Switching to Air keeps your existing installations.
 
 Commands below assume the named inputs exist. Omit -o to use a sibling path such as photo-compress.jpg or files-extract. Explicit outputs are recommended. Output parents must exist. Scovil preserves files unless you explicitly supply --overwrite. Multi-file results always need a new folder. Scovil stages that folder and publishes it only after the worker succeeds.
 

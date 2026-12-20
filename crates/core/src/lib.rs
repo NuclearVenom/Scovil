@@ -1,7 +1,6 @@
-mod extra;
-mod files;
+pub mod manager;
+use manager::{Manager, Mode};
 pub mod js;
-mod native;
 pub mod packages;
 mod process;
 use anyhow::{Context, Result, anyhow, bail, ensure};
@@ -18,16 +17,14 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub fn builtin() -> &'static Value {
-    static CORE: OnceLock<Value> = OnceLock::new();
-    CORE.get_or_init(|| {
-        serde_json::from_str(include_str!("../../../packages/core/manifest.json")).unwrap()
-    })
+fn mutation(id: &str) -> bool {
+    matches!(id, "fs.move" | "fs.rename" | "fs.organize" | "fs.delete")
 }
-fn known() -> &'static Vec<Value> {
+pub fn known() -> &'static Vec<Value> {
     static INDEX: OnceLock<Vec<Value>> = OnceLock::new();
     INDEX.get_or_init(|| {
         [
+            include_str!("../../../packages/basics/manifest.json"),
             include_str!("../../../packages/images/manifest.json"),
             include_str!("../../../packages/pdf/manifest.json"),
             include_str!("../../../packages/media/manifest.json"),
@@ -81,7 +78,7 @@ pub struct Runtime {
     pub workspace: Option<PathBuf>,
     pub offline: bool,
     pub auto: bool,
-    pub ask: bool,
+    pub manager: Manager,
     pub timeout: u64,
     pub memory: usize,
 }
@@ -177,8 +174,10 @@ impl Runtime {
     pub fn tools(&self) -> Result<Vec<Value>> {
         let st = self.state()?;
         let mut result = vec![];
-        for (pkg, installed) in std::iter::once((builtin(), true))
-            .chain(st.installed.values().map(|v| (v, true)))
+        for (pkg, installed) in st
+            .installed
+            .values()
+            .map(|v| (v, true))
             .chain(
                 st.catalog
                     .iter()
@@ -195,9 +194,10 @@ impl Runtime {
                     .map(|v| (v, false)),
             )
         {
-            let available = installed
-                && (pkg["entry"] == "builtin"
-                    || self.payload(pkg)?.is_file() && engines_present(pkg))
+            let core = st.mode == Mode::Core;
+            let present = installed && (core || self.payload(pkg)?.is_file());
+            let available = present
+                && (core || engines_present(pkg))
                 && !(self.offline && pkg["network"] == true);
             for mut op in pkg["operations"]
                 .as_array()
@@ -209,17 +209,17 @@ impl Runtime {
                 let read = ["input", "inputs", "root"]
                     .iter()
                     .any(|k| props.get(k).is_some());
-                let change = files::mutation(s(&op, "id")?);
+                let change = mutation(s(&op, "id")?);
                 let write =
                     change || props.get("output").is_some() || props.get("directory").is_some();
                 let render = op["id"] == "pdf.render";
-                let ready = !render
-                    || std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).any(
-                        |p| {
-                            p.join(format!("pdftoppm{}", std::env::consts::EXE_SUFFIX))
-                                .is_file()
-                        },
-                    );
+                let ready =
+                    core || !render
+                        || std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
+                            .any(|p| {
+                                p.join(format!("pdftoppm{}", std::env::consts::EXE_SUFFIX))
+                                    .is_file()
+                            });
                 op["package"] = pkg["id"].clone();
                 op["available"] = json!(available && ready);
                 op["platforms"] = pkg["platforms"].clone();
@@ -235,16 +235,17 @@ impl Runtime {
                 op["cancellation"] = json!(true);
                 op["progress"] = json!("lifecycle");
                 op["dryRun"] = json!(change);
-                if !installed {
+                if !present && !core {
                     op["missing"] = json!({"code":"missing_package","operation":op["id"],"package":pkg["id"],"source":pkg["source"],"downloadBytes":pkg["downloadBytes"],"installedBytes":pkg["installedBytes"],"installable":pkg["url"].as_str().is_some_and(|url|!self.offline||Path::new(url).is_absolute())&&engines_present(pkg)&&(!self.offline||pkg["network"]!=true),"command":format!("scovil package install {}",s(pkg,"id")?)});
                 }
                 if !ready {
                     op["reason"] = json!("Install Poppler pdftoppm on PATH");
-                    if !installed {
+                    if !present && !core {
                         op["missing"]["installable"] = json!(false);
                         op["missing"]["engine"] = json!("pdftoppm");
                     }
                 }
+                op["onDemand"] = json!(!core && !available && op["missing"]["installable"] == true);
                 result.push(op);
             }
         }
@@ -260,7 +261,7 @@ impl Runtime {
             }
         }
         Ok(
-            json!({"platform":platform(),"home":self.home,"offline":self.offline,"workspace":self.workspace,"packages":packages}),
+            json!({"mode":st.mode,"platform":platform(),"home":self.home,"offline":self.offline||st.mode==Mode::Core,"workspace":self.workspace,"packages":packages}),
         )
     }
     pub fn invoke(&self, id: &str, mut a: Value, limit: &Limit) -> Result<Value> {
@@ -269,46 +270,9 @@ impl Runtime {
             limit.calls.fetch_add(1, Ordering::Relaxed) < 1000,
             "host call limit"
         );
-        // Native calls should not touch disk or probe unrelated optional engines.
-        let tool = if let Some(spec) = builtin()["operations"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|x| x["id"] == id)
-        {
-            let mut tool = spec.clone();
-            tool["package"] = json!("core");
-            tool["available"] = json!(true);
-            tool
-        } else {
-            self.tools()?
-                .into_iter()
-                .find(|x| x["id"] == id)
-                .with_context(|| format!("unknown operation {id}"))?
-        };
+        let state = self.state()?;
+        let (package, tool) = self.operation(&state, id)?;
         validate_fields(&tool["inputSchema"], &a)?;
-        let pkg = s(&tool, "package")?;
-        if let Some(missing) = tool.get("missing") {
-            if missing["installable"] != true
-                || !(self.auto
-                    || (self.ask
-                        && ask(&format!(
-                            "Install {pkg} from {} ({} bytes)?",
-                            missing["source"], missing["downloadBytes"]
-                        ))))
-            {
-                bail!("{missing}")
-            }
-            self.install(&[pkg.to_owned()], None, None, "install", limit)?;
-        } else {
-            ensure!(
-                tool["available"] == true,
-                "{}",
-                tool["reason"]
-                    .as_str()
-                    .unwrap_or("unavailable, run package doctor")
-            )
-        }
         for key in ["input", "root", "overlay"] {
             if let Some(p) = a[key].as_str() {
                 let path = self.resolve(p, false)?;
@@ -323,7 +287,7 @@ impl Runtime {
             );
             for item in inputs {
                 let name = item.as_str().context("path")?;
-                if files::mutation(id) || id == "archive.create" {
+                if mutation(id) || id == "archive.create" {
                     let raw = self.resolve(name, true)?;
                     ensure!(!raw.symlink_metadata()?.is_symlink(), "links not allowed");
                 }
@@ -332,15 +296,12 @@ impl Runtime {
                 *item = json!(p)
             }
         }
-        if files::mutation(id) {
-            if let Some(name) = a["destination"].as_str() {
-                let dest = self.resolve(name, false)?;
-                ensure!(dest.is_dir(), "destination must be an existing folder");
-                a["destination"] = json!(dest);
-            }
-            let result = files::change(id, &a, limit)?;
-            validate_fields(&tool["outputSchema"], &result)?;
-            return Ok(result);
+        if mutation(id)
+            && let Some(name) = a["destination"].as_str()
+        {
+            let dest = self.resolve(name, false)?;
+            ensure!(dest.is_dir(), "destination must be an existing folder");
+            a["destination"] = json!(dest);
         }
         let directory = if let Some(name) = a["directory"].as_str() {
             let dest = self.resolve(name, true)?;
@@ -379,22 +340,11 @@ impl Runtime {
         } else {
             None
         };
-        let mut result = if pkg == "core" {
-            native::invoke(id, &a, limit)?
+        let exe = self.prepare(&state, package, limit)?;
+        let mut result = if package["entry"] == "js" {
+            js::package(self, &fs::read_to_string(exe)?, id, a, limit)?
         } else {
-            let state = self.state()?;
-            let v = state.installed.get(pkg).context("package removed")?;
-            ensure!(!self.offline || v["network"] != true, "network denied");
-            let exe = self.payload(v)?;
-            ensure!(
-                sha(&exe, limit)? == v["payloadSha256"],
-                "payload changed, run package repair {pkg}"
-            );
-            if v["entry"] == "js" {
-                js::package(self, &fs::read_to_string(exe)?, id, a, limit)?
-            } else {
-                process::run_worker(&exe, id, &a, limit)?
-            }
+            process::run_worker(&exe, id, &a, limit)?
         };
         limit.check()?;
         ensure!(result.is_object(), "expected result object");

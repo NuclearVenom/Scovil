@@ -6,7 +6,7 @@ This guide describes the full distribution. The current process decides which to
 
 ## Decision procedure
 
-1. Check `scovil --version` and `scovil capabilities --json`. Filter operations by available. Check package, engines, limitations and both schemas. For a running server use tools.list or MCP tools/list instead.
+1. Check `scovil --version` and `scovil capabilities --json`. Check the mode. Prefer available operations. Air can fetch onDemand operations when authorized. Check package, engines, limitations and both schemas. For a running server use tools.list or MCP tools/list instead.
 2. Prefer an existing tool for one task. Use scripts for conditions, loops and per-item error handling. Use a persistent server for repeated calls. Only use routes listed here. Never infer that changing an extension converts content.
 3. For CLI automation pass an argument array such as `["--offline","--json","invoke","text.count","{\"text\":\"one two\"}"]`. JSON is one argument. Shell quotes in the examples are delimiters, not part of that argument. Use PowerShell 7 or Bash. A bare scovil assumes PATH. From the extracted folder use ./scovil.
 4. On missing_package read operation, package, source, downloadBytes, installedBytes, installable and command. A null source or size means unknown. Check package info and doctor. Do not enable automatic installation without authority. If approved, install the named package from an approved source, then rediscover. Other failures can indicate invalid fields, a missing engine, denied path, existing output, timeout or cancellation. Do not retry destructive operations blindly.
@@ -20,6 +20,8 @@ Square brackets mark optional parts. Angle brackets mark placeholders. Put globa
 scovil [--json] [--offline] [--portable] [--workspace <dir>] [--auto-install]
        [--timeout-ms <ms>] [--memory-mib <MiB>] <command>
 --help | --version
+status | primary list | primary install
+init --mode core | init --mode air
 init [--profile <name>] [--interactive] [--yes]
 capabilities | doctor
 tools search <query> | tools describe <id>
@@ -40,23 +42,52 @@ Prefer invoke for arrays, nested objects and booleans. Everyday aliases include 
 
 ## Repository automation
 
-Build with `cargo build --locked --workspace --release`. Package local workers with `scovil-pack --out <folder> [--notices <file>] [--base-url <url>] [package IDs...]` from the project root. scripts/release.ps1 assembles distributions, scripts/notices.ps1 collects licenses, scripts/benchmark.ps1 measures local workloads and scripts/agent-reference.ps1 regenerates this handbook and tools.json. The included code examples follow the runtime and package guides.
+Build with `cargo build --locked --workspace --release`. Package local workers with `scovil-pack --out <folder> [--notices <file>] [--base-url <url> [--distributions <folder>]] [package IDs...]` from the project root. scripts/release.ps1 assembles distributions, scripts/notices.ps1 collects licenses, scripts/benchmark.ps1 measures local workloads and scripts/agent-reference.ps1 regenerates this handbook and tools.json. The included code examples follow the runtime and package guides.
+
+# Scovil Manager
+
+The Manager is the `scovil` executable. It contains the CLI, QuickJS, MCP and NDJSON servers, operation schemas, path and output checks, package installer and process supervisor. The seven tool packages are `basics`, `images`, `pdf`, `archives`, `media`, `data` and `utilities`. Use package IDs for installation and removal. For example, `image.compress` belongs to `images`. The 31 file, text, JSON, time and system operations live in `basics`.
+
+## Mode selection
+
+- `scovil status` reports the active mode, state directory, installed packages, primary list and whether normal dispatch is offline.
+- **Core** comes fully installed. `scovil init --mode core` installs all missing catalog entries and requires all seven standard packages. A failed installation leaves the previous mode active. During execution Core trusts its installed paths and calls workers directly. A removed or damaged file can cause a task to fail. Use `scovil doctor` to verify the state and `scovil package repair NAME` to restore a worker explicitly. Administrative operations such as repair and update can contact a registry. Use `--offline` to block HTTP for those too.
+- **Air** starts empty in a new home. `scovil init --mode air` preserves installed packages in an existing home. Install a permanent selection with `scovil package install pdf images` or remove it with `scovil package remove pdf images`. A subsequent PDF task can still fetch PDF temporarily. Switch to Air before removing anything from Core.
+- `scovil primary list` shows the curated package IDs. `scovil primary install` installs the entire list in Air. Both work without a registry while the list is empty. The list is defined by PRIMARY in crates/core/src/manager.rs.
+- The selection is stored in state.json. A home created before modes existed defaults to Air. Use a fresh home or configure a complete matching catalog when upgrading older releases. The Air release uses the per-user home by default. Core uses a portable home beside its executable. `--portable` selects that layout for Air too.
+
+## Task lifecycle
+
+One CLI command, script, eval, REPL line, NDJSON invocation or MCP call is one task. Air checks installed payloads against recorded SHA-256 values on first use in a task. A missing or damaged installed worker is fetched temporarily from its recorded source. Repair it explicitly to restore the permanent copy. An uninstalled worker comes from the selected catalog. Air resolves dependencies, verifies ZIP hashes, validates manifests and checks worker startup before use. Downloads and execution respect the task deadline. No document data is sent to the registry.
+
+Scripts can run local steps while up to four background threads prepare recognizable `scovil.group.method(...)` and literal `scovil.invoke("group.method", ...)` calls. This is a best-effort scan. A branch that never runs may still cause a download. A dynamic call or imported function resolves at invocation. Calls sharing a package wait for the same result. Script execution order stays intact. Failure of an unused prefetch does not abort a script. Use independent agent jobs for concurrent execution of independent operations.
+
+Temporary workers live in a private task folder below the home’s air directory. Normal completion, failure and cooperative cancellation release it. The next temporary fetch reclaims abandoned folders after a crash. The Manager uses file locks to skip other live tasks. Only manually installed tools, or tools explicitly requested with the legacy `--auto-install` flag, persist. That flag selects persistent installation at invocation in Air and authorizes the NDJSON package.install method. Omit it for temporary execution.
+
+Discovery has two relevant booleans. `available` means installed and locally usable in Air, or assumed installed in Core. `onDemand` means Air can attempt a fetch under the current policy. Sources can still be unreachable. Neither field downloads a package. MCP and scovil.import expose both categories. Use `--offline` to restrict Air to installed files and local registries. The Manager enforces declared network policy and cannot sandbox arbitrary native code.
+
+## Distribution trust
+
+Extract a trusted distribution into a private directory. Keep its configuration, catalog and worker files protected from untrusted writes. Air ships a platform-specific air.json containing versioned GitHub Releases URLs and SHA-256 pins. Both the Manager and this catalog must come from a trusted source. No independent publisher signature is verified. Air can execute code automatically. Only configure registries that may supply executable code to your account.
+
+On first use a release reads air.json if there is no saved state. A source build has schemas only. Use `scovil registry add local /path/to/index.json` with a packed registry. Adding a registry selects the explicitly configured registries in place of the release catalog. Removing the last one leaves an empty catalog. Existing installations keep their recorded sources for repair. A release catalog is fixed to one build. An updated catalog requires a new release or an explicitly trusted registry.
+
+The Manager handles Scovil packages. Media requires FFmpeg and FFprobe and PDF rendering requires Poppler pdftoppm. Provision these separately on PATH before going offline. Other PDF operations are independent of Poppler.
 
 # Scovil 0.1.0 • Everyday commands
 
 Developed and owned by [Ranasurya Ghosh](https://github.com/NuclearVenom). [Scovil on GitHub](https://github.com/NuclearVenom/Scovil) · MIT license.
 
-Open a terminal in the extracted portable folder. In PowerShell 7 or Bash run
+Extract the full archive into a private folder. Core includes all seven tool packages and runs offline. Air includes only the Manager and its catalog. Air downloads missing workers for each task and removes them afterwards. Keep air.json beside the Air executable. In PowerShell 7 or Bash run
 
 ```sh
 ./scovil --version
-./scovil --offline registry add local registry/index.json
-./scovil --offline package install pdf images archives
+./scovil status
 ./scovil pdf --help
 ./scovil image compress --help
 ```
 
-The portable edition includes the offline registry. The core edition can use the index from a portable distribution or a trusted release URL. Use a fresh folder for 0.1.0 so that earlier workers and registry paths do not override the new catalog. Portable settings and workers live in .scovil beside the executable. Only install code you trust.
+In Air, keep frequently used workers with `./scovil package install basics images pdf` and remove one with `./scovil package remove pdf`. Use `./scovil primary list` and `./scovil primary install` for the primary selection, currently empty. Switch with `./scovil init --mode core` or `./scovil init --mode air`. Switching to Air keeps your existing installations.
 
 Commands below assume the named inputs exist. Omit -o to use a sibling path such as photo-compress.jpg or files-extract. Explicit outputs are recommended. Output parents must exist. Scovil preserves files unless you explicitly supply --overwrite. Multi-file results always need a new folder. Scovil stages that folder and publishes it only after the worker succeeds.
 
@@ -164,7 +195,7 @@ return { distance, counts: await scovil.text.count({text: "two words"}) };
 ```
 
 - `scovil.group.method(input)` and `scovil.invoke("group.method", input)` call the same dispatcher. A rejected call has an error code. Catch it for per-file reporting as in [the batch example](../examples/workflow.js).
-- `scovil.describe(id)` and `scovil.import(packageName)` use a start-of-script catalog snapshot. Import returns installed operations keyed by ID. Direct calls can trigger approved installation during execution.
+- `scovil.describe(id)` and `scovil.import(packageName)` use a start-of-script catalog snapshot. Import returns available and on-demand operations keyed by ID. Air can prepare missing workers concurrently with local calls.
 - `scovil.path.join(...parts)` follows native PathBuf semantics. `await scovil.bytes({input, offset, length})` returns a Uint8Array for up to 1 MiB. Pass large content by file path. `fs.find` returns an object containing a files array.
 - Promise callbacks run in QuickJS. Host calls execute serially in that script, even inside Promise.all. Use separate jobs for concurrency. A script can issue 1000 host calls. Default --memory-mib 64 (range 8 to 1024) limits the JS heap. Default --timeout-ms 120000 applies to the workflow, including dispatched workers. Interrupts are cooperative for native code. Worker trees use Windows Job Objects or Linux process groups. Kernel I/O, health checks, uninterruptible library calls and lock acquisition can delay cancellation. There is no OS-wide memory or CPU quota.
 
@@ -208,7 +239,7 @@ The MCP server uses the [official Rust SDK](https://github.com/modelcontextproto
 }
 ```
 
-On Windows use an escaped path such as `C:\\Tools\\Scovil\\scovil.exe`. MCP initialization, tools/list, tools/call and cancellation are handled through rmcp. Installed operations use the same input and output schemas as the CLI. Large results use the artifact transport envelope. Enable --auto-install only if the client may install code from configured sources. Custom job and package methods belong to the separate NDJSON service.
+On Windows use an escaped path such as `C:\\Tools\\Scovil\\scovil.exe`. MCP initialization, tools/list, tools/call and cancellation are handled through rmcp. Installed and on-demand operations use the same input and output schemas as the CLI. Large results use the artifact transport envelope. Enable --auto-install only if the client may install code from configured sources. Custom job and package methods belong to the separate NDJSON service.
 
 ## Trust boundary
 
@@ -230,8 +261,8 @@ scovil package list
 scovil package export-lock > scovil.lock.json
 scovil package doctor
 scovil package repair utilities
-scovil package remove utilities
 scovil package rollback
+scovil package remove utilities
 scovil package install --lock scovil.lock.json
 scovil registry refresh
 scovil package update --all
@@ -244,7 +275,7 @@ Profiles are selections from the catalog. `scovil init --interactive` prompts fo
 
 | Profile | Selected packages |
 |---|---|
-| minimal | core only |
+| minimal | no new packages |
 | documents | pdf, images |
 | media | images, media |
 | office | data, pdf |
@@ -258,13 +289,12 @@ Profile names are shortcuts. The office profile does not include a LibreOffice c
 
 Use one JSON index URL per source. Adding a source explicitly approves its operators, downloads its catalog and permits later installation of executable code. Choose trusted sources only. Registry changes are CLI-only. Names must be unique and conflicting package or operation IDs fail. Removing a source leaves installed packages intact. Updates refresh catalogs, require the same source name and a higher semantic version for changed bytes. Do not reuse a trusted name for a different publisher.
 
-A future publisher can build with `./scripts/release.ps1 -BaseUrl "https://github.com/NuclearVenom/Scovil/releases/download/v0.1.0"` on each platform. Upload the per-target ZIPs from publish. Merge the two packages arrays into one schema-1 index.json with one record per ID and target. Attach it to a GitHub release. Then users can run
+Run `pwsh ./scripts/release.ps1` on each platform. Use a fresh output directory or set -OutputRoot. The default asset base is `https://github.com/NuclearVenom/Scovil/releases/download/v0.1.0`. Override -BaseUrl before assembly for another trusted HTTPS host. Upload the two archives per platform and the publish folder’s ZIPs and index-<target>.json files to the matching GitHub Release. Leave local.json on disk for offline testing. The Air catalog points directly to those ZIPs. Source builds can register an index explicitly, for example
 
 ```text
-scovil registry add official https://github.com/NuclearVenom/Scovil/releases/latest/download/index.json
+scovil registry add official https://github.com/NuclearVenom/Scovil/releases/download/v0.1.0/index-windows-x86_64.json
 scovil registry refresh
 scovil package install images
-scovil package update images
 ```
 
 Ordinary public HTTPS asset URLs and sibling filenames work too. Scovil consumes an index directly. It does not enumerate the GitHub Releases API. An optional next field references another index page. There is a limit of 32 pages of 8 MiB each, five redirects and three attempts for interrupted transfers. A 403 or 429 stops the request. Retry later. No authenticated API, tokens, signed query strings or resumable ranges are supported. Do not embed credentials. The local [example index](../registry/index.json) and [JSON schemas](../schemas/) describe the format.
@@ -284,9 +314,9 @@ A native worker receives one JSON object on stdin, then EOF. It writes one respo
 {"protocol":1,"result":{"width":640,"height":480}}
 ```
 
-Installation holds an exclusive writer lock, downloads into temporary files, checks the hash, allows only expected flat ZIP entries, caps compressed and expanded sizes at 512 MiB, verifies the manifest and runs health checks. State changes activate together by replacing state.json. Existing readers can keep using previous generations. Uninstall removes active references. Dependencies still required by another package block removal. Rollback switches to the previous package set after health checks. Older payload directories and artifacts are retained on disk. There is no automatic garbage collection.
+Installation holds an exclusive writer lock, downloads into temporary files, checks the hash, allows only expected flat ZIP entries, caps compressed and expanded sizes at 512 MiB, verifies the manifest and runs health checks. State changes activate together by replacing state.json. Existing readers can keep using previous generations. Air uninstall removes the active directory and clears rollback history. Dependencies still required by another package block removal. Rollback switches to the previous package set after health checks. Historical update directories and output artifacts can remain on disk. Temporary Air packages have a separate task lifetime.
 
-## Core update
+## Manager update
 
 For a separately verified binary use `scovil self update --from <file-or-HTTPS-URL> --sha256 <trusted-hex-digest>`. The binary is staged beside the application. The running executable is renamed to scovil.previous before replacement. This works with the tested Windows executable lock. The updater attempts to restore the old name if placement fails. Keep the previous file until the new build has been checked. Move it aside before a later update. This two-rename sequence is not crash atomic. The caller must verify target, version and checksum provenance.
 
@@ -417,7 +447,7 @@ await scovil.invoke("csv.read", {"input":"table.csv"})
 {"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":false},"description":"Read CSV as a header and rows","dryRun":false,"engines":[],"examples":[{"input":"table.csv"}],"id":"csv.read","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"}},"required":["input"],"type":"object"},"inputVersion":1,"limitations":"UTF-8, header row, string fields.","outputSchema":{"properties":{"headers":{"type":"array"},"rows":{"type":"array"}},"required":["headers","rows"],"type":"object"},"outputVersion":1,"package":"data","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## data.format (core)
+## data.format (basics)
 
 Parse and pretty-print JSON. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -430,10 +460,10 @@ await scovil.invoke("data.format", {"text":"{\"a\":1}"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Parse and pretty-print JSON","dryRun":false,"engines":[],"examples":[{"text":"{\"a\":1}"}],"id":"data.format","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Parse and pretty-print JSON","dryRun":false,"engines":[],"examples":[{"text":"{\"a\":1}"}],"id":"data.format","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## data.pointer (core)
+## data.pointer (basics)
 
 Select a JSON value using RFC 6901. UTF-8 paths and text. File lists use explicit paths.
 
@@ -446,10 +476,10 @@ await scovil.invoke("data.pointer", {"pointer":"/id","text":"{\"id\":42}"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Select a JSON value using RFC 6901","dryRun":false,"engines":[],"examples":[{"pointer":"/id","text":"{\"id\":42}"}],"id":"data.pointer","inputSchema":{"additionalProperties":false,"properties":{"pointer":{"type":"string"},"text":{"type":"string"}},"required":["text","pointer"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Select a JSON value using RFC 6901","dryRun":false,"engines":[],"examples":[{"pointer":"/id","text":"{\"id\":42}"}],"id":"data.pointer","inputSchema":{"additionalProperties":false,"properties":{"pointer":{"type":"string"},"text":{"type":"string"}},"required":["text","pointer"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## data.validate (core)
+## data.validate (basics)
 
 Check JSON syntax and return parser diagnostics. UTF-8 paths and text. File lists use explicit paths.
 
@@ -462,10 +492,10 @@ await scovil.invoke("data.validate", {"text":"[1,2]"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Check JSON syntax and return parser diagnostics","dryRun":false,"engines":[],"examples":[{"text":"[1,2]"}],"id":"data.validate","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"valid":{"type":"boolean"}},"required":["valid"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Check JSON syntax and return parser diagnostics","dryRun":false,"engines":[],"examples":[{"text":"[1,2]"}],"id":"data.validate","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"valid":{"type":"boolean"}},"required":["valid"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.compare (core)
+## fs.compare (basics)
 
 Compare two files byte for byte. UTF-8 paths and text. File lists use explicit paths.
 
@@ -478,10 +508,10 @@ await scovil.invoke("fs.compare", {"inputs":["a.txt","b.txt"]})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":false},"description":"Compare two files byte for byte","dryRun":false,"engines":[],"examples":[{"inputs":["a.txt","b.txt"]}],"id":"fs.compare","inputSchema":{"additionalProperties":false,"properties":{"inputs":{"items":{"type":"string"},"type":"array"}},"required":["inputs"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"equal":{"type":"boolean"}},"required":["equal"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":false},"description":"Compare two files byte for byte","dryRun":false,"engines":[],"examples":[{"inputs":["a.txt","b.txt"]}],"id":"fs.compare","inputSchema":{"additionalProperties":false,"properties":{"inputs":{"items":{"type":"string"},"type":"array"}},"required":["inputs"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"equal":{"type":"boolean"}},"required":["equal"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.copy (core)
+## fs.copy (basics)
 
 Copy one file. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -494,10 +524,10 @@ await scovil.invoke("fs.copy", {"input":"file.txt","output":"copy.txt"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":true},"description":"Copy one file","dryRun":false,"engines":[],"examples":[{"input":"file.txt","output":"copy.txt"}],"id":"fs.copy","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"},"output":{"type":"string"},"overwrite":{"type":"boolean"}},"required":["input","output"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"bytes":{"type":"integer"},"output":{"type":"string"}},"required":["output","bytes"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":true},"description":"Copy one file","dryRun":false,"engines":[],"examples":[{"input":"file.txt","output":"copy.txt"}],"id":"fs.copy","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"},"output":{"type":"string"},"overwrite":{"type":"boolean"}},"required":["input","output"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"bytes":{"type":"integer"},"output":{"type":"string"}},"required":["output","bytes"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.delete (core)
+## fs.delete (basics)
 
 Permanently remove specified files. Explicit regular files only. Same-volume moves. Partial batches report each file.
 
@@ -510,10 +540,10 @@ await scovil.invoke("fs.delete", {"confirm":true,"inputs":["a.txt"]})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":true},"description":"Permanently remove specified files","dryRun":true,"engines":[],"examples":[{"confirm":true,"inputs":["a.txt"]}],"id":"fs.delete","inputSchema":{"additionalProperties":false,"properties":{"confirm":{"type":"boolean"},"dryRun":{"type":"boolean"},"inputs":{"items":{"type":"string"},"type":"array"}},"required":["inputs","confirm"],"type":"object"},"inputVersion":1,"limitations":"Explicit regular files only. Same-volume moves. Partial batches report each file.","outputSchema":{"properties":{"results":{"type":"array"}},"required":["results"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":true},"description":"Permanently remove specified files","dryRun":true,"engines":[],"examples":[{"confirm":true,"inputs":["a.txt"]}],"id":"fs.delete","inputSchema":{"additionalProperties":false,"properties":{"confirm":{"type":"boolean"},"dryRun":{"type":"boolean"},"inputs":{"items":{"type":"string"},"type":"array"}},"required":["inputs","confirm"],"type":"object"},"inputVersion":1,"limitations":"Explicit regular files only. Same-volume moves. Partial batches report each file.","outputSchema":{"properties":{"results":{"type":"array"}},"required":["results"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.duplicates (core)
+## fs.duplicates (basics)
 
 Group identical files after digest and byte comparison. UTF-8 paths and text. File lists use explicit paths.
 
@@ -526,10 +556,10 @@ await scovil.invoke("fs.duplicates", {"inputs":["a.txt","b.txt"]})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":false},"description":"Group identical files after digest and byte comparison","dryRun":false,"engines":[],"examples":[{"inputs":["a.txt","b.txt"]}],"id":"fs.duplicates","inputSchema":{"additionalProperties":false,"properties":{"inputs":{"items":{"type":"string"},"type":"array"}},"required":["inputs"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"groups":{"type":"array"}},"required":["groups"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":false},"description":"Group identical files after digest and byte comparison","dryRun":false,"engines":[],"examples":[{"inputs":["a.txt","b.txt"]}],"id":"fs.duplicates","inputSchema":{"additionalProperties":false,"properties":{"inputs":{"items":{"type":"string"},"type":"array"}},"required":["inputs"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"groups":{"type":"array"}},"required":["groups"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.find (core)
+## fs.find (basics)
 
 Recursively list regular files. Skips symlinks, 10000 entries
 
@@ -542,10 +572,10 @@ await scovil.invoke("fs.find", {"extensions":["png"],"root":"."})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":false},"description":"Recursively list regular files","dryRun":false,"engines":[],"examples":[{"extensions":["png"],"root":"."}],"id":"fs.find","inputSchema":{"additionalProperties":false,"properties":{"extensions":{"items":{"type":"string"},"type":"array"},"root":{"type":"string"}},"required":["root"],"type":"object"},"inputVersion":1,"limitations":"Skips symlinks, 10000 entries","outputSchema":{"properties":{"files":{"type":"array"}},"required":["files"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":false},"description":"Recursively list regular files","dryRun":false,"engines":[],"examples":[{"extensions":["png"],"root":"."}],"id":"fs.find","inputSchema":{"additionalProperties":false,"properties":{"extensions":{"items":{"type":"string"},"type":"array"},"root":{"type":"string"}},"required":["root"],"type":"object"},"inputVersion":1,"limitations":"Skips symlinks, 10000 entries","outputSchema":{"properties":{"files":{"type":"array"}},"required":["files"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.inspect (core)
+## fs.inspect (basics)
 
 Read file metadata. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -558,10 +588,10 @@ await scovil.invoke("fs.inspect", {"input":"file.txt"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":false},"description":"Read file metadata","dryRun":false,"engines":[],"examples":[{"input":"file.txt"}],"id":"fs.inspect","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"}},"required":["input"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"bytes":{"type":"integer"},"directory":{"type":"boolean"}},"required":["bytes","directory"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":false},"description":"Read file metadata","dryRun":false,"engines":[],"examples":[{"input":"file.txt"}],"id":"fs.inspect","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"}},"required":["input"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"bytes":{"type":"integer"},"directory":{"type":"boolean"}},"required":["bytes","directory"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.join (core)
+## fs.join (basics)
 
 Concatenate files in the specified order. UTF-8 paths and text. File lists use explicit paths.
 
@@ -574,10 +604,10 @@ await scovil.invoke("fs.join", {"inputs":["a.txt","b.txt"],"output":"both.txt"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":true},"description":"Concatenate files in the specified order","dryRun":false,"engines":[],"examples":[{"inputs":["a.txt","b.txt"],"output":"both.txt"}],"id":"fs.join","inputSchema":{"additionalProperties":false,"properties":{"inputs":{"items":{"type":"string"},"type":"array"},"output":{"type":"string"},"overwrite":{"type":"boolean"}},"required":["inputs","output"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"bytes":{"type":"integer"},"output":{"type":"string"}},"required":["output","bytes"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":true},"description":"Concatenate files in the specified order","dryRun":false,"engines":[],"examples":[{"inputs":["a.txt","b.txt"],"output":"both.txt"}],"id":"fs.join","inputSchema":{"additionalProperties":false,"properties":{"inputs":{"items":{"type":"string"},"type":"array"},"output":{"type":"string"},"overwrite":{"type":"boolean"}},"required":["inputs","output"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"bytes":{"type":"integer"},"output":{"type":"string"}},"required":["output","bytes"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.list (core)
+## fs.list (basics)
 
 List one directory. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -590,10 +620,10 @@ await scovil.invoke("fs.list", {"root":"."})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":false},"description":"List one directory","dryRun":false,"engines":[],"examples":[{"root":"."}],"id":"fs.list","inputSchema":{"additionalProperties":false,"properties":{"root":{"type":"string"}},"required":["root"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"files":{"type":"array"}},"required":["files"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":false},"description":"List one directory","dryRun":false,"engines":[],"examples":[{"root":"."}],"id":"fs.list","inputSchema":{"additionalProperties":false,"properties":{"root":{"type":"string"}},"required":["root"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"files":{"type":"array"}},"required":["files"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.move (core)
+## fs.move (basics)
 
 Move files into an existing folder. Explicit regular files only. Same-volume moves. Partial batches report each file.
 
@@ -606,10 +636,10 @@ await scovil.invoke("fs.move", {"destination":"folder","inputs":["a.txt"]})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":true},"description":"Move files into an existing folder","dryRun":true,"engines":[],"examples":[{"destination":"folder","inputs":["a.txt"]}],"id":"fs.move","inputSchema":{"additionalProperties":false,"properties":{"destination":{"type":"string"},"dryRun":{"type":"boolean"},"inputs":{"items":{"type":"string"},"type":"array"}},"required":["inputs","destination"],"type":"object"},"inputVersion":1,"limitations":"Explicit regular files only. Same-volume moves. Partial batches report each file.","outputSchema":{"properties":{"results":{"type":"array"}},"required":["results"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":true},"description":"Move files into an existing folder","dryRun":true,"engines":[],"examples":[{"destination":"folder","inputs":["a.txt"]}],"id":"fs.move","inputSchema":{"additionalProperties":false,"properties":{"destination":{"type":"string"},"dryRun":{"type":"boolean"},"inputs":{"items":{"type":"string"},"type":"array"}},"required":["inputs","destination"],"type":"object"},"inputVersion":1,"limitations":"Explicit regular files only. Same-volume moves. Partial batches report each file.","outputSchema":{"properties":{"results":{"type":"array"}},"required":["results"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.organize (core)
+## fs.organize (basics)
 
 Group files by extension in a folder. Explicit regular files only. Same-volume moves. Partial batches report each file.
 
@@ -622,10 +652,10 @@ await scovil.invoke("fs.organize", {"destination":"folder","inputs":["a.txt","b.
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":true},"description":"Group files by extension in a folder","dryRun":true,"engines":[],"examples":[{"destination":"folder","inputs":["a.txt","b.jpg"]}],"id":"fs.organize","inputSchema":{"additionalProperties":false,"properties":{"destination":{"type":"string"},"dryRun":{"type":"boolean"},"inputs":{"items":{"type":"string"},"type":"array"}},"required":["inputs","destination"],"type":"object"},"inputVersion":1,"limitations":"Explicit regular files only. Same-volume moves. Partial batches report each file.","outputSchema":{"properties":{"results":{"type":"array"}},"required":["results"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":true},"description":"Group files by extension in a folder","dryRun":true,"engines":[],"examples":[{"destination":"folder","inputs":["a.txt","b.jpg"]}],"id":"fs.organize","inputSchema":{"additionalProperties":false,"properties":{"destination":{"type":"string"},"dryRun":{"type":"boolean"},"inputs":{"items":{"type":"string"},"type":"array"}},"required":["inputs","destination"],"type":"object"},"inputVersion":1,"limitations":"Explicit regular files only. Same-volume moves. Partial batches report each file.","outputSchema":{"properties":{"results":{"type":"array"}},"required":["results"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.range (core)
+## fs.range (basics)
 
 Read a byte range as Base64 and hex. At most 1 MiB
 
@@ -638,10 +668,10 @@ await scovil.invoke("fs.range", {"input":"file.txt","length":16,"offset":0})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":false},"description":"Read a byte range as Base64 and hex","dryRun":false,"engines":[],"examples":[{"input":"file.txt","length":16,"offset":0}],"id":"fs.range","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"},"length":{"type":"integer"},"offset":{"type":"integer"}},"required":["input","offset","length"],"type":"object"},"inputVersion":1,"limitations":"At most 1 MiB","outputSchema":{"properties":{"base64":{"type":"string"},"hex":{"type":"string"}},"required":["base64","hex"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":false},"description":"Read a byte range as Base64 and hex","dryRun":false,"engines":[],"examples":[{"input":"file.txt","length":16,"offset":0}],"id":"fs.range","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"},"length":{"type":"integer"},"offset":{"type":"integer"}},"required":["input","offset","length"],"type":"object"},"inputVersion":1,"limitations":"At most 1 MiB","outputSchema":{"properties":{"base64":{"type":"string"},"hex":{"type":"string"}},"required":["base64","hex"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.rename (core)
+## fs.rename (basics)
 
 Rename one file or number a batch with a prefix. Explicit regular files only. Same-volume moves. Partial batches report each file.
 
@@ -654,10 +684,10 @@ await scovil.invoke("fs.rename", {"inputs":["a.txt","b.txt"],"prefix":"report-"}
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":true},"description":"Rename one file or number a batch with a prefix","dryRun":true,"engines":[],"examples":[{"inputs":["a.txt","b.txt"],"prefix":"report-"}],"id":"fs.rename","inputSchema":{"additionalProperties":false,"properties":{"dryRun":{"type":"boolean"},"inputs":{"items":{"type":"string"},"type":"array"},"name":{"type":"string"},"prefix":{"type":"string"}},"required":["inputs"],"type":"object"},"inputVersion":1,"limitations":"Explicit regular files only. Same-volume moves. Partial batches report each file.","outputSchema":{"properties":{"results":{"type":"array"}},"required":["results"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":true},"description":"Rename one file or number a batch with a prefix","dryRun":true,"engines":[],"examples":[{"inputs":["a.txt","b.txt"],"prefix":"report-"}],"id":"fs.rename","inputSchema":{"additionalProperties":false,"properties":{"dryRun":{"type":"boolean"},"inputs":{"items":{"type":"string"},"type":"array"},"name":{"type":"string"},"prefix":{"type":"string"}},"required":["inputs"],"type":"object"},"inputVersion":1,"limitations":"Explicit regular files only. Same-volume moves. Partial batches report each file.","outputSchema":{"properties":{"results":{"type":"array"}},"required":["results"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.sha256 (core)
+## fs.sha256 (basics)
 
 Compute a SHA-256 digest. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -670,10 +700,10 @@ await scovil.invoke("fs.sha256", {"input":"file.txt"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":false},"description":"Compute a SHA-256 digest","dryRun":false,"engines":[],"examples":[{"input":"file.txt"}],"id":"fs.sha256","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"}},"required":["input"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"sha256":{"type":"string"}},"required":["sha256"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":false},"description":"Compute a SHA-256 digest","dryRun":false,"engines":[],"examples":[{"input":"file.txt"}],"id":"fs.sha256","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"}},"required":["input"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"sha256":{"type":"string"}},"required":["sha256"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## fs.verify (core)
+## fs.verify (basics)
 
 Check a file against a SHA-256 digest. UTF-8 paths and text. File lists use explicit paths.
 
@@ -686,7 +716,7 @@ await scovil.invoke("fs.verify", {"input":"file.txt","sha256":"00000000000000000
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":false},"description":"Check a file against a SHA-256 digest","dryRun":false,"engines":[],"examples":[{"input":"file.txt","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}],"id":"fs.verify","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"},"sha256":{"type":"string"}},"required":["input","sha256"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"actual":{"type":"string"},"matches":{"type":"boolean"}},"required":["matches","actual"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":false},"description":"Check a file against a SHA-256 digest","dryRun":false,"engines":[],"examples":[{"input":"file.txt","sha256":"0000000000000000000000000000000000000000000000000000000000000000"}],"id":"fs.verify","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"},"sha256":{"type":"string"}},"required":["input","sha256"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"actual":{"type":"string"},"matches":{"type":"boolean"}},"required":["matches","actual"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
 ## image.batch (images)
@@ -1137,7 +1167,7 @@ await scovil.invoke("pdf.text-docx", {"input":"report.pdf","output":"text.docx"}
 {"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":true},"description":"Export embedded text into an editable Word file","dryRun":false,"engines":[],"examples":[{"input":"report.pdf","output":"text.docx"}],"id":"pdf.text-docx","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"},"output":{"type":"string"},"overwrite":{"type":"boolean"}},"required":["input","output"],"type":"object"},"inputVersion":1,"limitations":"Text only. No formatting, image recovery, OCR or layout preservation.","outputSchema":{"properties":{"bytes":{"type":"integer"},"output":{"type":"string"}},"required":["output","bytes"],"type":"object"},"outputVersion":1,"package":"pdf","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## system.info (core)
+## system.info (basics)
 
 Report OS and architecture. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -1150,10 +1180,10 @@ await scovil.invoke("system.info", {})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Report OS and architecture","dryRun":false,"engines":[],"examples":[{}],"id":"system.info","inputSchema":{"additionalProperties":false,"properties":{},"required":[],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"arch":{"type":"string"},"os":{"type":"string"},"threads":{"type":"integer"}},"required":["os","arch","threads"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Report OS and architecture","dryRun":false,"engines":[],"examples":[{}],"id":"system.info","inputSchema":{"additionalProperties":false,"properties":{},"required":[],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"arch":{"type":"string"},"os":{"type":"string"},"threads":{"type":"integer"}},"required":["os","arch","threads"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.base64 (core)
+## text.base64 (basics)
 
 Encode UTF-8 or decode Base64 into UTF-8. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -1166,10 +1196,10 @@ await scovil.invoke("text.base64", {"decode":false,"text":"hello"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Encode UTF-8 or decode Base64 into UTF-8","dryRun":false,"engines":[],"examples":[{"decode":false,"text":"hello"}],"id":"text.base64","inputSchema":{"additionalProperties":false,"properties":{"decode":{"type":"boolean"},"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Encode UTF-8 or decode Base64 into UTF-8","dryRun":false,"engines":[],"examples":[{"decode":false,"text":"hello"}],"id":"text.base64","inputSchema":{"additionalProperties":false,"properties":{"decode":{"type":"boolean"},"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.clean (core)
+## text.clean (basics)
 
 Trim line endings and trailing whitespace. UTF-8 paths and text. File lists use explicit paths.
 
@@ -1182,10 +1212,10 @@ await scovil.invoke("text.clean", {"text":"hello  \r\nworld\t"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Trim line endings and trailing whitespace","dryRun":false,"engines":[],"examples":[{"text":"hello  \r\nworld\t"}],"id":"text.clean","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Trim line endings and trailing whitespace","dryRun":false,"engines":[],"examples":[{"text":"hello  \r\nworld\t"}],"id":"text.clean","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.count (core)
+## text.count (basics)
 
 Count lines, words and Unicode scalar values. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -1198,10 +1228,10 @@ await scovil.invoke("text.count", {"text":"hello world"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Count lines, words and Unicode scalar values","dryRun":false,"engines":[],"examples":[{"text":"hello world"}],"id":"text.count","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"characters":{"type":"integer"},"lines":{"type":"integer"},"words":{"type":"integer"}},"required":["lines","words","characters"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Count lines, words and Unicode scalar values","dryRun":false,"engines":[],"examples":[{"text":"hello world"}],"id":"text.count","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"characters":{"type":"integer"},"lines":{"type":"integer"},"words":{"type":"integer"}},"required":["lines","words","characters"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.eol (core)
+## text.eol (basics)
 
 Normalize line breaks using lf or crlf. UTF-8 paths and text. File lists use explicit paths.
 
@@ -1214,10 +1244,10 @@ await scovil.invoke("text.eol", {"style":"lf","text":"one\r\ntwo"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Normalize line breaks using lf or crlf","dryRun":false,"engines":[],"examples":[{"style":"lf","text":"one\r\ntwo"}],"id":"text.eol","inputSchema":{"additionalProperties":false,"properties":{"style":{"type":"string"},"text":{"type":"string"}},"required":["text","style"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Normalize line breaks using lf or crlf","dryRun":false,"engines":[],"examples":[{"style":"lf","text":"one\r\ntwo"}],"id":"text.eol","inputSchema":{"additionalProperties":false,"properties":{"style":{"type":"string"},"text":{"type":"string"}},"required":["text","style"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.read (core)
+## text.read (basics)
 
 Read UTF-8. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -1230,10 +1260,10 @@ await scovil.invoke("text.read", {"input":"file.txt"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":true,"write":false},"description":"Read UTF-8","dryRun":false,"engines":[],"examples":[{"input":"file.txt"}],"id":"text.read","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"}},"required":["input"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":true,"write":false},"description":"Read UTF-8","dryRun":false,"engines":[],"examples":[{"input":"file.txt"}],"id":"text.read","inputSchema":{"additionalProperties":false,"properties":{"input":{"type":"string"}},"required":["input"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.replace (core)
+## text.replace (basics)
 
 Replace literal matches. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -1246,10 +1276,10 @@ await scovil.invoke("text.replace", {"pattern":"h","replacement":"H","text":"hel
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Replace literal matches","dryRun":false,"engines":[],"examples":[{"pattern":"h","replacement":"H","text":"hello"}],"id":"text.replace","inputSchema":{"additionalProperties":false,"properties":{"pattern":{"type":"string"},"replacement":{"type":"string"},"text":{"type":"string"}},"required":["text","pattern","replacement"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Replace literal matches","dryRun":false,"engines":[],"examples":[{"pattern":"h","replacement":"H","text":"hello"}],"id":"text.replace","inputSchema":{"additionalProperties":false,"properties":{"pattern":{"type":"string"},"replacement":{"type":"string"},"text":{"type":"string"}},"required":["text","pattern","replacement"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.search (core)
+## text.search (basics)
 
 Find regular expression matches. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -1262,10 +1292,10 @@ await scovil.invoke("text.search", {"pattern":"[a-z]+","text":"hello"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Find regular expression matches","dryRun":false,"engines":[],"examples":[{"pattern":"[a-z]+","text":"hello"}],"id":"text.search","inputSchema":{"additionalProperties":false,"properties":{"pattern":{"type":"string"},"text":{"type":"string"}},"required":["text","pattern"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"matches":{"type":"array"}},"required":["matches"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Find regular expression matches","dryRun":false,"engines":[],"examples":[{"pattern":"[a-z]+","text":"hello"}],"id":"text.search","inputSchema":{"additionalProperties":false,"properties":{"pattern":{"type":"string"},"text":{"type":"string"}},"required":["text","pattern"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"matches":{"type":"array"}},"required":["matches"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.sort (core)
+## text.sort (basics)
 
 Sort lines and optionally deduplicate. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -1278,10 +1308,10 @@ await scovil.invoke("text.sort", {"text":"b\na\nb","unique":true})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Sort lines and optionally deduplicate","dryRun":false,"engines":[],"examples":[{"text":"b\na\nb","unique":true}],"id":"text.sort","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"},"unique":{"type":"boolean"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Sort lines and optionally deduplicate","dryRun":false,"engines":[],"examples":[{"text":"b\na\nb","unique":true}],"id":"text.sort","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"},"unique":{"type":"boolean"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.urldecode (core)
+## text.urldecode (basics)
 
 Decode UTF-8 percent escapes in a URL component. UTF-8 paths and text. File lists use explicit paths.
 
@@ -1294,10 +1324,10 @@ await scovil.invoke("text.urldecode", {"text":"hello%20world"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Decode UTF-8 percent escapes in a URL component","dryRun":false,"engines":[],"examples":[{"text":"hello%20world"}],"id":"text.urldecode","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Decode UTF-8 percent escapes in a URL component","dryRun":false,"engines":[],"examples":[{"text":"hello%20world"}],"id":"text.urldecode","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.urlencode (core)
+## text.urlencode (basics)
 
 Percent-encode a UTF-8 string as a URL component. UTF-8 paths and text. File lists use explicit paths.
 
@@ -1310,10 +1340,10 @@ await scovil.invoke("text.urlencode", {"text":"hello world"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Percent-encode a UTF-8 string as a URL component","dryRun":false,"engines":[],"examples":[{"text":"hello world"}],"id":"text.urlencode","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Percent-encode a UTF-8 string as a URL component","dryRun":false,"engines":[],"examples":[{"text":"hello world"}],"id":"text.urlencode","inputSchema":{"additionalProperties":false,"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"text":{"type":"string"}},"required":["text"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## text.write (core)
+## text.write (basics)
 
 Write UTF-8. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -1326,10 +1356,10 @@ await scovil.invoke("text.write", {"output":"hello.txt","text":"hello"})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":true},"description":"Write UTF-8","dryRun":false,"engines":[],"examples":[{"output":"hello.txt","text":"hello"}],"id":"text.write","inputSchema":{"additionalProperties":false,"properties":{"output":{"type":"string"},"overwrite":{"type":"boolean"},"text":{"type":"string"}},"required":["text","output"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"bytes":{"type":"integer"},"output":{"type":"string"}},"required":["output","bytes"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":true},"description":"Write UTF-8","dryRun":false,"engines":[],"examples":[{"output":"hello.txt","text":"hello"}],"id":"text.write","inputSchema":{"additionalProperties":false,"properties":{"output":{"type":"string"},"overwrite":{"type":"boolean"},"text":{"type":"string"}},"required":["text","output"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"bytes":{"type":"integer"},"output":{"type":"string"}},"required":["output","bytes"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## time.now (core)
+## time.now (basics)
 
 Read milliseconds since the Unix epoch. UTF-8 paths and text. File lists use explicit paths.
 
@@ -1342,10 +1372,10 @@ await scovil.invoke("time.now", {})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Read milliseconds since the Unix epoch","dryRun":false,"engines":[],"examples":[{}],"id":"time.now","inputSchema":{"additionalProperties":false,"properties":{},"required":[],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"milliseconds":{"type":"integer"}},"required":["milliseconds"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Read milliseconds since the Unix epoch","dryRun":false,"engines":[],"examples":[{}],"id":"time.now","inputSchema":{"additionalProperties":false,"properties":{},"required":[],"type":"object"},"inputVersion":1,"limitations":"UTF-8 paths and text. File lists use explicit paths.","outputSchema":{"properties":{"milliseconds":{"type":"integer"}},"required":["milliseconds"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
-## time.sleep (core)
+## time.sleep (basics)
 
 Wait for a cancellable interval. Text and JSON use UTF-8. Text reads capped at 8 MiB.
 
@@ -1358,7 +1388,7 @@ await scovil.invoke("time.sleep", {"ms":100})
 ~~~
 
 ~~~json
-{"cancellation":true,"capabilities":{"network":false,"process":false,"read":false,"write":false},"description":"Wait for a cancellable interval","dryRun":false,"engines":[],"examples":[{"ms":100}],"id":"time.sleep","inputSchema":{"additionalProperties":false,"properties":{"ms":{"type":"integer"}},"required":["ms"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"ms":{"type":"integer"}},"required":["ms"],"type":"object"},"outputVersion":1,"package":"core","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
+{"cancellation":true,"capabilities":{"network":false,"process":true,"read":false,"write":false},"description":"Wait for a cancellable interval","dryRun":false,"engines":[],"examples":[{"ms":100}],"id":"time.sleep","inputSchema":{"additionalProperties":false,"properties":{"ms":{"type":"integer"}},"required":["ms"],"type":"object"},"inputVersion":1,"limitations":"Text and JSON use UTF-8. Text reads capped at 8 MiB.","outputSchema":{"properties":{"ms":{"type":"integer"}},"required":["ms"],"type":"object"},"outputVersion":1,"package":"basics","platforms":["windows-x86_64","linux-x86_64"],"progress":"lifecycle","resources":[]}
 ~~~
 
 ## units.convert (utilities)

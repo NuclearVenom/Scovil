@@ -33,7 +33,7 @@ jobs:
         run: ./scripts/agent-reference.ps1 -Check
       - name: Test protocol, offline lifecycle and real conversions
         run: |
-          $env:SCOVIL_TEST_REGISTRY = (Resolve-Path "dist/0.1.0/*/portable/registry/index.json").Path
+          $env:SCOVIL_TEST_REGISTRY = (Resolve-Path "dist/0.1.0/*/publish/local.json").Path
           cargo test --locked --workspace --release -- --include-ignored
       - uses: actions/upload-artifact@v4
         with:
@@ -41,4 +41,5 @@ jobs:
           path: |
             dist/0.1.0/*/*.zip
             dist/0.1.0/*/*.tar.gz
-            dist/0.1.0/*/portable/registry/
+            dist/0.1.0/*/publish/*.zip
+            dist/0.1.0/*/publish/index-*.json

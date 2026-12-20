@@ -4,7 +4,7 @@ This guide describes the full distribution. The current process decides which to
 
 ## Decision procedure
 
-1. Check `scovil --version` and `scovil capabilities --json`. Filter operations by available. Check package, engines, limitations and both schemas. For a running server use tools.list or MCP tools/list instead.
+1. Check `scovil --version` and `scovil capabilities --json`. Check the mode. Prefer available operations. Air can fetch onDemand operations when authorized. Check package, engines, limitations and both schemas. For a running server use tools.list or MCP tools/list instead.
 2. Prefer an existing tool for one task. Use scripts for conditions, loops and per-item error handling. Use a persistent server for repeated calls. Only use routes listed here. Never infer that changing an extension converts content.
 3. For CLI automation pass an argument array such as `["--offline","--json","invoke","text.count","{\"text\":\"one two\"}"]`. JSON is one argument. Shell quotes in the examples are delimiters, not part of that argument. Use PowerShell 7 or Bash. A bare scovil assumes PATH. From the extracted folder use ./scovil.
 4. On missing_package read operation, package, source, downloadBytes, installedBytes, installable and command. A null source or size means unknown. Check package info and doctor. Do not enable automatic installation without authority. If approved, install the named package from an approved source, then rediscover. Other failures can indicate invalid fields, a missing engine, denied path, existing output, timeout or cancellation. Do not retry destructive operations blindly.
@@ -18,6 +18,8 @@ Square brackets mark optional parts. Angle brackets mark placeholders. Put globa
 scovil [--json] [--offline] [--portable] [--workspace <dir>] [--auto-install]
        [--timeout-ms <ms>] [--memory-mib <MiB>] <command>
 --help | --version
+status | primary list | primary install
+init --mode core | init --mode air
 init [--profile <name>] [--interactive] [--yes]
 capabilities | doctor
 tools search <query> | tools describe <id>
@@ -38,4 +40,4 @@ Prefer invoke for arrays, nested objects and booleans. Everyday aliases include 
 
 ## Repository automation
 
-Build with `cargo build --locked --workspace --release`. Package local workers with `scovil-pack --out <folder> [--notices <file>] [--base-url <url>] [package IDs...]` from the project root. scripts/release.ps1 assembles distributions, scripts/notices.ps1 collects licenses, scripts/benchmark.ps1 measures local workloads and scripts/agent-reference.ps1 regenerates this handbook and tools.json. The included code examples follow the runtime and package guides.
+Build with `cargo build --locked --workspace --release`. Package local workers with `scovil-pack --out <folder> [--notices <file>] [--base-url <url> [--distributions <folder>]] [package IDs...]` from the project root. scripts/release.ps1 assembles distributions, scripts/notices.ps1 collects licenses, scripts/benchmark.ps1 measures local workloads and scripts/agent-reference.ps1 regenerates this handbook and tools.json. The included code examples follow the runtime and package guides.

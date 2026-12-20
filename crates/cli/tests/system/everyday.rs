@@ -331,6 +331,7 @@ fn folders() {
 #[test]
 fn files() {
     let d = tempfile::tempdir().unwrap();
+    basics(&d);
     let p = d.path();
     fs::write(p.join("original"), "keep").unwrap();
     cli(&d, &["files", "rename", "original", "new"]);

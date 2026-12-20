@@ -22,7 +22,7 @@ try {
     Measure-Scovil evalMs @("eval","1+1")
     $null = & $exe registry add local $registry
     if ($LASTEXITCODE) { throw "registry add failed" }
-    $null = & $exe package install images media pdf
+    $null = & $exe package install basics images media pdf
     if ($LASTEXITCODE) { throw "installation failed" }
     Measure-Scovil packageDiscoveryMs @("package","search","image")
     [IO.File]::WriteAllBytes((Join-Path $work "bytes.bin"),[byte[]]::new(1048576))

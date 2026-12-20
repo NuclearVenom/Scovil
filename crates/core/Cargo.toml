@@ -19,5 +19,4 @@ ureq = "3"
 process-wrap = {version="11",features=["std"]}
 rquickjs = "0.15"
 regex = "1"
-base64 = "0.22"
 ctrlc = "3"

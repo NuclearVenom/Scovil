@@ -1,6 +1,6 @@
 param(
-    [string[]]$Packages = @("images","pdf","media","archives","data","utilities"),
-    [string]$BaseUrl,
+    [string]$BaseUrl = "https://github.com/NuclearVenom/Scovil/releases/download/v0.1.0",
+    [string]$OutputRoot = "dist/0.1.0",
     [switch]$SkipBuild
 )
 $ErrorActionPreference = "Stop"
@@ -12,25 +12,22 @@ if (!$SkipBuild) {
     if ($LASTEXITCODE) { throw "Build failed" }
 }
 & ./scripts/notices.ps1
-$out = "dist/0.1.0/$target"
-if (Test-Path -LiteralPath $out) { throw "Move $out before creating another release" }
-$null = New-Item -ItemType Directory -Path "$out/core","$out/portable"
-Copy-Item -LiteralPath "target/release/scovil$suffix","LICENSE","target/THIRD-PARTY.txt" -Destination "$out/core"
-Copy-Item -LiteralPath "docs/QUICKSTART.md" -Destination "$out/core/README.md"
-Copy-Item -LiteralPath "docs/SCOVIL-AI.md","docs/tools.json","CITATION.cff" -Destination "$out/core"
-Copy-Item -LiteralPath "examples","schemas" -Destination "$out/core" -Recurse
-Copy-Item -Path "$out/core/*" -Destination "$out/portable" -Recurse
-$null = New-Item -ItemType File -Path "$out/portable/portable.flag"
+$out = "$OutputRoot/$target"
+if (Test-Path -LiteralPath $out) { throw "Choose another -OutputRoot or move $out before creating another release" }
 $pack = "target/release/scovil-pack$suffix"
-& $pack --notices target/THIRD-PARTY.txt --out "$out/portable/registry" @Packages
-if ($LASTEXITCODE) { throw "Packaging failed" }
-if ($BaseUrl) {
-    & $pack --notices target/THIRD-PARTY.txt --base-url $BaseUrl --out "$out/publish" @Packages
-    if ($LASTEXITCODE) { throw "Publishing index failed" }
-}
-foreach ($kind in "core","portable") {
+& $pack --notices target/THIRD-PARTY.txt --base-url $BaseUrl --out "$out/publish" --distributions $out
+if ($LASTEXITCODE) { throw "Assembly failed" }
+# Test the published bytes via an offline sibling index.
+$index = Get-Content "$out/publish/index.json" -Raw | ConvertFrom-Json -Depth 100
+Move-Item -LiteralPath "$out/publish/index.json" -Destination "$out/publish/index-$target.json"
+foreach ($pkg in $index.packages) { $pkg.url = $pkg.url.Split('/')[-1] }
+$index | ConvertTo-Json -Depth 100 | Set-Content "$out/publish/local.json" -Encoding utf8NoBOM
+foreach ($kind in "core","air") {
+    Copy-Item -LiteralPath "LICENSE","target/THIRD-PARTY.txt","docs/SCOVIL-AI.md","docs/tools.json","CITATION.cff" -Destination "$out/$kind"
+    Copy-Item -LiteralPath "docs/QUICKSTART.md" -Destination "$out/$kind/README.md"
+    Copy-Item -LiteralPath "examples","schemas" -Destination "$out/$kind" -Recurse
     if ($IsWindows) {
-        Compress-Archive -Path "$out/$kind/*" -DestinationPath "$out/scovil-$kind-$target.zip"
+        [IO.Compression.ZipFile]::CreateFromDirectory("$out/$kind","$out/scovil-$kind-$target.zip")
     } else {
         tar -czf "$out/scovil-$kind-$target.tar.gz" -C "$out/$kind" .
         if ($LASTEXITCODE) { throw "tar failed" }

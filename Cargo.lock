@@ -1286,9 +1286,12 @@ name = "scovil-bundles"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "base64 0.22.1",
  "csv",
  "image",
  "lopdf",
+ "regex",
+ "scovil-core",
  "scovil-worker",
  "serde_json",
  "zip",
@@ -1299,7 +1302,6 @@ name = "scovil-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "base64 0.22.1",
  "ctrlc",
  "process-wrap",
  "regex",

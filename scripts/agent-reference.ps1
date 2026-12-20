@@ -1,7 +1,7 @@
 # Run from the repository root after cargo build --release --locked.
 param([string]$Binary = "target/release/scovil", [switch]$Check)
 $ErrorActionPreference = "Stop"
-$version = (Get-Content packages/core/manifest.json -Raw | ConvertFrom-Json).version
+$version = (Get-Content packages/basics/manifest.json -Raw | ConvertFrom-Json).version
 if ($IsWindows -and !$Binary.EndsWith('.exe')) { $Binary += '.exe' }
 $Binary = (Resolve-Path -LiteralPath $Binary).Path
 if ((& $Binary --version) -ne "scovil $version") { throw "Rebuild the release executable first" }
@@ -41,7 +41,7 @@ if ($items.Count -ne $seen.Count) { throw "Unexpected catalog size" }
 $lines = [Collections.Generic.List[string]]::new()
 $lines.Add("# Scovil $version agent handbook")
 $lines.Add((Get-Content docs/AGENT-GUIDE.md -Raw).Trim())
-foreach ($f in 'QUICKSTART','INTERFACES','PACKAGES') {
+foreach ($f in 'MANAGER','QUICKSTART','INTERFACES','PACKAGES') {
     $lines.Add((Get-Content "docs/$f.md" -Raw).Trim())
 }
 foreach ($example in 'workflow.js','agent.ndjson') {
@@ -50,7 +50,7 @@ foreach ($example in 'workflow.js','agent.ndjson') {
 }
 $lines.Add("# Complete operation catalog ($($items.Count) tools)")
 foreach ($op in $items) {
-    foreach ($key in 'available','missing','reason') { $op.PSObject.Properties.Remove($key) }
+    foreach ($key in 'available','missing','reason','onDemand') { $op.PSObject.Properties.Remove($key) }
     $lines.Add("## $($op.id) ($($op.package))")
     $lines.Add("$($op.description). $($op.limitations)")
     $example = ConvertTo-Json -InputObject $op.examples[0] -Compress -Depth 100

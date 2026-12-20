@@ -15,9 +15,7 @@ impl Scovil {
             .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
         Ok(items
             .into_iter()
-            .filter(|v| {
-                v["available"] == true || self.rt.auto && v["missing"]["installable"] == true
-            })
+            .filter(|v| v["available"] == true || v["onDemand"] == true)
             .filter_map(|v| {
                 let mut t = Tool::new(
                     v["id"].as_str()?.to_owned(),
@@ -54,7 +52,7 @@ impl ServerHandler for Scovil {
             .clone()
             .try_acquire_owned()
             .map_err(|_| ErrorData::internal_error("busy", None))?;
-        let rt = self.rt.clone();
+        let rt = self.rt.task();
         let limit = Limit::new(rt.timeout);
         let cancel = limit.clone();
         struct Cancel(Limit);

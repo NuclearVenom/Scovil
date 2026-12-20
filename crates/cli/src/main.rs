@@ -3,7 +3,11 @@ mod mcp;
 mod protocol;
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Parser, Subcommand};
-use scovil_core::{Limit, Runtime, ask, error, js, packages::*};
+use scovil_core::{
+    Limit, Runtime, ask, error, js,
+    manager::{Mode, PRIMARY},
+    packages::*,
+};
 use serde_json::{Value, json};
 use std::{
     env, fs,
@@ -39,7 +43,17 @@ struct Args {
 }
 #[derive(Subcommand)]
 enum Cmd {
+    /// Print the active mode and package selections.
+    Status,
+    /// List or permanently install the primary Air packages.
+    Primary {
+        #[command(subcommand)]
+        cmd: Primary,
+    },
+    /// Select Core (install everything) or Air (keep existing packages).
     Init {
+        #[arg(long,value_parser=["core","air"],conflicts_with_all=["profile","interactive"])]
+        mode: Option<String>,
         #[arg(long)]
         profile: Option<String>,
         #[arg(long)]
@@ -90,6 +104,11 @@ enum Cmd {
     },
     #[command(external_subcommand)]
     Direct(Vec<String>),
+}
+#[derive(Subcommand)]
+enum Primary {
+    List,
+    Install,
 }
 #[derive(Subcommand)]
 enum Mcp {
@@ -192,11 +211,15 @@ fn start(args: Args) -> Result<Option<Value>> {
         fs::create_dir_all(&home)?;
     }
     let rt = Runtime {
-        home: home.canonicalize().unwrap_or(home),
+        home: home
+            .canonicalize()
+            .ok()
+            .or_else(|| Some(home.parent()?.canonicalize().ok()?.join(home.file_name()?)))
+            .unwrap_or(std::path::absolute(home)?),
         workspace,
         offline: args.offline,
         auto: args.auto_install,
-        ask: !args.json && !server,
+        manager: Default::default(),
         timeout: args.timeout_ms,
         memory: args.memory_mib.clamp(8, 1024) << 20,
     };
@@ -213,7 +236,9 @@ fn start(args: Args) -> Result<Option<Value>> {
             mcp::run(rt)?;
             return Ok(None);
         }
-        Cmd::Capabilities => json!({"protocol":1,"platform":platform(),"operations":rt.tools()?}),
+        Cmd::Capabilities => {
+            json!({"mode":rt.state()?.mode,"protocol":1,"platform":platform(),"operations":rt.tools()?})
+        }
         Cmd::Doctor => rt.doctor()?,
         Cmd::Tools { cmd } => match cmd {
             Tool::Search { query } => json!(
@@ -243,7 +268,7 @@ fn start(args: Args) -> Result<Option<Value>> {
             eprintln!("One expression or async function body per line. Ctrl+D / Ctrl+Z to exit.");
             for line in io::stdin().lock().lines() {
                 match js::execute(
-                    &rt,
+                    &rt.task(),
                     &line?,
                     "repl",
                     json!([]),
@@ -281,7 +306,35 @@ fn start(args: Args) -> Result<Option<Value>> {
             Registry::Remove { name } => rt.registry(None, Some(name))?,
         },
         Cmd::Package { cmd } => packages(&rt, cmd, &limit)?,
+        Cmd::Status => {
+            let st = rt.state()?;
+            json!({"mode":st.mode,"home":rt.home,"installed":st.installed.keys().collect::<Vec<_>>(),"primary":PRIMARY,"offline":rt.offline||st.mode==Mode::Core})
+        }
+        Cmd::Primary { cmd } => match cmd {
+            Primary::List => json!(PRIMARY),
+            Primary::Install => {
+                let st = rt.state()?;
+                ensure!(st.mode == Mode::Air, "primary installation is for Air");
+                let names = PRIMARY.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+                if names.is_empty() {
+                    json!({"changed":0,"primary":PRIMARY})
+                } else {
+                    rt.install(&names, None, None, "install", &limit)?
+                }
+            }
+        },
         Cmd::Init {
+            mode: Some(mode), ..
+        } => rt.set_mode(
+            if mode == "core" {
+                Mode::Core
+            } else {
+                Mode::Air
+            },
+            &limit,
+        )?,
+        Cmd::Init {
+            mode: None,
             profile,
             interactive,
             yes,
@@ -319,8 +372,7 @@ fn start(args: Args) -> Result<Option<Value>> {
                     .map(String::from)
                     .collect()
             };
-            let mut plan =
-                json!({"home":rt.home,"packages":names,"downloadBytes":0,"installedBytes":0});
+            let mut plan = json!({"mode":state.mode,"home":rt.home,"packages":names,"downloadBytes":0,"installedBytes":0});
             for name in &names {
                 let v = state
                     .catalog
@@ -390,10 +442,7 @@ fn packages(rt: &Runtime, cmd: Package, limit: &Limit) -> Result<Value> {
         rt.install(&names,None,None,"update",limit)?
     }
     Package::Repair{name}=>rt.install(&[name],None,None,"repair",limit)?,
-    Package::Remove{names}=>rt.commit(|st|{
-        for name in &names{ensure!(st.installed.remove(name).is_some(),"not installed: {name}");st.requested.remove(name);}
-        Ok(json!({"removed":names}))
-    })?,
+    Package::Remove{names}=>rt.remove_packages(&names)?,
     Package::Rollback=>rt.commit(|st|{
         let (old,requested)=st.previous.take().context("no previous package set")?;
         for v in old.values(){rt.health(v,&rt.payload(v)?,limit)?}

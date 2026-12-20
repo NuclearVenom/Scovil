@@ -1,10 +1,10 @@
 # Scovil 0.1.0 capability matrix
 
-The catalog contains **66 operations**. Core provides 31 and six optional packages provide 35. Use `scovil capabilities --json` to distinguish known tools from tools available in this installation. Each record carries schemas, examples, capabilities and limitations. Use `scovil doctor --json` to check installed payloads. See [everyday commands](QUICKSTART.md) for examples.
+The catalog contains **66 operations**. Core installs all seven packages. Air can fetch each one on demand. Use `scovil capabilities --json` to distinguish known tools from tools available in this installation. Each record carries schemas, examples, capabilities and limitations. Use `scovil doctor --json` to check installed payloads. See [everyday commands](QUICKSTART.md) for examples.
 
 | Provider | Count | Implemented |
 |---|---:|---|
-| core | 31 | File inventory, search, copy, byte ranges, SHA-256 and verification, compare, join, duplicates, move, rename, organize and delete. UTF-8 reading and writing, counts, literal replacement, regex search, sorting and deduplication, whitespace and line endings, Base64 and URL encoding. JSON formatting, validation and pointers. Time, sleep and system info. |
+| basics | 31 | File inventory, search, copy, byte ranges, SHA-256 and verification, compare, join, duplicates, move, rename, organize and delete. UTF-8 reading and writing, counts, literal replacement, regex search, sorting and deduplication, whitespace and line endings, Base64 and URL encoding. JSON formatting, validation and pointers. Time, sleep and system info. |
 | pdf | 12 | Info, text, contiguous extraction, absolute rotation, merge, split, reorder, delete pages, lossless stream compression, images to PDF, PDF to PNG and embedded text to DOCX. |
 | images | 10 | Dimensions, resize, crop, clockwise rotation, flip, raster conversion, JPEG quality and size targets, batch processing, image watermark and connected-background removal. |
 | archives | 4 | ZIP files and folder trees, list, extract one member, extract entire archive. |
@@ -16,8 +16,8 @@ The catalog contains **66 operations**. Core provides 31 and six optional packag
 
 | Build | Environment | Validation |
 |---|---|---|
-| x86_64-pc-windows-msvc | Windows 11 Pro Insider Preview 10.0.26320, stable Rust 1.96.1 | Local release suite, 15 tests passed |
-| x86_64-unknown-linux-gnu | Ubuntu 24.04.2 under WSL, stable Rust 1.100.1 | Local release suite, 15 tests passed |
+| x86_64-pc-windows-msvc | Windows 11 Pro Insider Preview 10.0.26320, stable Rust 1.96.1 | Local release suite with packaged workers |
+| x86_64-unknown-linux-gnu | Ubuntu 24.04.2 under WSL, stable Rust 1.100.1 | Local release suite with packaged workers |
 | Other architectures, musl, macOS and older OS builds | Outside the tested matrix | No artifacts |
 
 The Windows build requires the x64 MSVC runtime. Linux builds target glibc on Ubuntu 24.04. PDF rendering needs Poppler pdftoppm on PATH. The other PDF commands are independent of Poppler. Media needs FFmpeg and FFprobe with libmp3lame, libx264 and AAC. Windows tests used local FFmpeg 7.1.1. Linux tests used the cached static FFmpeg and FFprobe test binaries and Poppler 24.02.0 on generated fixtures. No external engines are distributed. Use maintained, patched engines for real files.

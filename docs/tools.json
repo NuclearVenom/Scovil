@@ -384,7 +384,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -423,7 +423,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -435,7 +435,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -479,7 +479,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -491,7 +491,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -530,7 +530,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -542,7 +542,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": false
       },
@@ -587,7 +587,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -599,7 +599,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": true
       },
@@ -650,7 +650,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -662,7 +662,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": true
       },
@@ -714,7 +714,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -726,7 +726,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": false
       },
@@ -771,7 +771,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -783,7 +783,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": false
       },
@@ -831,7 +831,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -843,7 +843,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": false
       },
@@ -886,7 +886,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -898,7 +898,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": true
       },
@@ -955,7 +955,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -967,7 +967,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": false
       },
@@ -1006,7 +1006,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -1018,7 +1018,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": true
       },
@@ -1070,7 +1070,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -1082,7 +1082,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": true
       },
@@ -1135,7 +1135,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -1147,7 +1147,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": false
       },
@@ -1200,7 +1200,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -1212,7 +1212,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": true
       },
@@ -1267,7 +1267,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -1279,7 +1279,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": false
       },
@@ -1318,7 +1318,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -1330,7 +1330,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": false
       },
@@ -1378,7 +1378,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3308,7 +3308,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3347,7 +3347,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3359,7 +3359,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3402,7 +3402,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3414,7 +3414,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3453,7 +3453,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3465,7 +3465,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3512,7 +3512,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3524,7 +3524,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3568,7 +3568,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3580,7 +3580,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": true,
         "write": false
       },
@@ -3619,7 +3619,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3631,7 +3631,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3680,7 +3680,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3692,7 +3692,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3736,7 +3736,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3748,7 +3748,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3791,7 +3791,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3803,7 +3803,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3842,7 +3842,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3854,7 +3854,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3893,7 +3893,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3905,7 +3905,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": true
       },
@@ -3956,7 +3956,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -3968,7 +3968,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -3999,7 +3999,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"
@@ -4011,7 +4011,7 @@
       "cancellation": true,
       "capabilities": {
         "network": false,
-        "process": false,
+        "process": true,
         "read": false,
         "write": false
       },
@@ -4050,7 +4050,7 @@
         "type": "object"
       },
       "outputVersion": 1,
-      "package": "core",
+      "package": "basics",
       "platforms": [
         "windows-x86_64",
         "linux-x86_64"

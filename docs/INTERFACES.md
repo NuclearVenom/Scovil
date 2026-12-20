@@ -14,7 +14,7 @@ return { distance, counts: await scovil.text.count({text: "two words"}) };
 ```
 
 - `scovil.group.method(input)` and `scovil.invoke("group.method", input)` call the same dispatcher. A rejected call has an error code. Catch it for per-file reporting as in [the batch example](../examples/workflow.js).
-- `scovil.describe(id)` and `scovil.import(packageName)` use a start-of-script catalog snapshot. Import returns installed operations keyed by ID. Direct calls can trigger approved installation during execution.
+- `scovil.describe(id)` and `scovil.import(packageName)` use a start-of-script catalog snapshot. Import returns available and on-demand operations keyed by ID. Air can prepare missing workers concurrently with local calls.
 - `scovil.path.join(...parts)` follows native PathBuf semantics. `await scovil.bytes({input, offset, length})` returns a Uint8Array for up to 1 MiB. Pass large content by file path. `fs.find` returns an object containing a files array.
 - Promise callbacks run in QuickJS. Host calls execute serially in that script, even inside Promise.all. Use separate jobs for concurrency. A script can issue 1000 host calls. Default --memory-mib 64 (range 8 to 1024) limits the JS heap. Default --timeout-ms 120000 applies to the workflow, including dispatched workers. Interrupts are cooperative for native code. Worker trees use Windows Job Objects or Linux process groups. Kernel I/O, health checks, uninterruptible library calls and lock acquisition can delay cancellation. There is no OS-wide memory or CPU quota.
 
@@ -58,7 +58,7 @@ The MCP server uses the [official Rust SDK](https://github.com/modelcontextproto
 }
 ```
 
-On Windows use an escaped path such as `C:\\Tools\\Scovil\\scovil.exe`. MCP initialization, tools/list, tools/call and cancellation are handled through rmcp. Installed operations use the same input and output schemas as the CLI. Large results use the artifact transport envelope. Enable --auto-install only if the client may install code from configured sources. Custom job and package methods belong to the separate NDJSON service.
+On Windows use an escaped path such as `C:\\Tools\\Scovil\\scovil.exe`. MCP initialization, tools/list, tools/call and cancellation are handled through rmcp. Installed and on-demand operations use the same input and output schemas as the CLI. Large results use the artifact transport envelope. Enable --auto-install only if the client may install code from configured sources. Custom job and package methods belong to the separate NDJSON service.
 
 ## Trust boundary
 

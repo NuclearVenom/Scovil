@@ -13,6 +13,7 @@ Fork [Scovil](https://github.com/NuclearVenom/Scovil), branch from main and foll
 ```sh
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo build --locked --workspace
 cargo test --locked --workspace
 ```
 

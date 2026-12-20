@@ -12,6 +12,8 @@ use tempfile::NamedTempFile;
 pub type Entries = BTreeMap<String, Value>;
 #[derive(Default, Serialize, Deserialize, Clone)]
 pub struct State {
+    #[serde(default)]
+    pub mode: Mode,
     pub registries: BTreeMap<String, String>,
     pub catalog: Entries,
     pub installed: Entries,
@@ -43,7 +45,7 @@ fn valid(name: &str) -> bool {
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_')
 }
-fn deps(v: &Value) -> Result<Vec<String>> {
+pub(crate) fn deps(v: &Value) -> Result<Vec<String>> {
     Ok(serde_json::from_value(v["dependencies"].clone())?)
 }
 pub fn validate(v: &Value) -> Result<()> {
@@ -86,7 +88,7 @@ pub fn validate(v: &Value) -> Result<()> {
 }
 fn check_set(entries: &Entries, complete: bool) -> Result<()> {
     let mut names = BTreeSet::new();
-    for v in std::iter::once(builtin()).chain(entries.values()) {
+    for v in entries.values() {
         if complete {
             for dep in deps(v)? {
                 ensure!(entries.contains_key(&dep), "{} requires {dep}", v["id"])
@@ -171,7 +173,7 @@ impl Runtime {
     pub fn state(&self) -> Result<State> {
         let p = self.home.join("state.json");
         if !p.try_exists()? {
-            return Ok(State::default());
+            return self.initial_state();
         }
         Ok(serde_json::from_slice(&fs::read(p)?)?)
     }
@@ -187,10 +189,27 @@ impl Runtime {
         let before = (state.installed.clone(), state.requested.clone());
         let result = mutate(&mut state)?;
         if state.installed != before.0 || state.requested != before.1 {
-            state.previous = Some(before)
+            // A physical uninstall invalidates the corresponding rollback.
+            state.previous = if before.0.keys().any(|k| !state.installed.contains_key(k)) {
+                None
+            } else {
+                Some(before)
+            }
         }
         check_set(&state.installed, true)?;
         check_set(&state.catalog, false)?;
+        if state.mode == Mode::Core {
+            ensure!(
+                state.installed.values().all(|v| v["network"] != true),
+                "Core requires offline tools"
+            );
+            for pkg in known() {
+                ensure!(
+                    state.installed.contains_key(s(pkg, "id")?),
+                    "Core requires every package. Switch to Air first"
+                );
+            }
+        }
         let mut file = NamedTempFile::new_in(&self.home)?;
         serde_json::to_writer_pretty(&mut file, &state)?;
         file.as_file().sync_all()?;
@@ -250,6 +269,9 @@ impl Runtime {
             if let Some(name) = remove {
                 ensure!(state.registries.remove(&name).is_some(), "unknown registry");
                 state.catalog.retain(|_, v| v["source"] != name);
+                return Ok(json!(state.registries));
+            }
+            if add.is_none() && state.registries.is_empty() {
                 return Ok(json!(state.registries));
             }
             if let Some((name, mut url)) = add {
@@ -324,10 +346,7 @@ impl Runtime {
         })
     }
     pub fn health(&self, v: &Value, exe: &Path, limit: &Limit) -> Result<()> {
-        ensure!(
-            exe.is_file() && sha(exe, limit)? == v["payloadSha256"],
-            "missing or damaged payload"
-        );
+        self.check_payload(v, exe, limit)?;
         for engine in v["engines"].as_array().context("engines")? {
             let engine = engine.as_str().context("engine name")?;
             ensure!(
@@ -337,6 +356,13 @@ impl Runtime {
             process::check_command(engine, &["-version"], limit)
                 .with_context(|| format!("missing or unhealthy {engine}"))?;
         }
+        Ok(())
+    }
+    fn check_payload(&self, v: &Value, exe: &Path, limit: &Limit) -> Result<()> {
+        ensure!(
+            exe.is_file() && sha(exe, limit)? == v["payloadSha256"],
+            "missing or damaged payload"
+        );
         if v["entry"] == "worker" {
             ensure!(
                 process::run_worker(exe, "health", &json!({}), limit)?["healthy"] == true,
@@ -360,7 +386,7 @@ impl Runtime {
 
     // All dependency changes are applied to the transaction's private state.
     // Keep the staging directories alive until every worker is healthy.
-    fn stage(
+    pub(crate) fn stage(
         &self,
         state: &mut State,
         names: &[String],
@@ -410,7 +436,10 @@ impl Runtime {
                 .with_context(|| format!("package not found: {id}"))?
                 .clone();
             if let Some(old) = state.installed.get(&id) {
-                if mode != "repair" && old["sha256"] == entry["sha256"] {
+                if mode != "repair"
+                    && old["sha256"] == entry["sha256"]
+                    && self.payload(old)?.is_file()
+                {
                     continue;
                 }
                 if mode == "update" {
@@ -424,50 +453,8 @@ impl Runtime {
             } else {
                 ensure!(mode != "update", "not installed: {id}")
             }
-            ensure!(
-                !self.offline || entry["network"] != true,
-                "network package denied"
-            );
-            let mut file = NamedTempFile::new_in(&self.home)?;
-            self.download(s(&entry, "url")?, file.as_file_mut(), 512 << 20, limit)?;
-            ensure!(
-                sha(file.path(), limit)? == entry["sha256"],
-                "checksum mismatch: {id}"
-            );
-            let dir = tempfile::Builder::new()
-                .prefix("pkg-")
-                .tempdir_in(&self.home)?;
-            let manifest = read_zip(file.path(), dir.path())?;
-            for key in [
-                "operations",
-                "entry",
-                "version",
-                "dependencies",
-                "network",
-                "engines",
-                "platforms",
-                "runtime",
-                "protocol",
-                "license",
-            ] {
-                ensure!(
-                    manifest.get(key).is_some() && manifest[key] == entry[key],
-                    "missing or mismatched field: {key}"
-                );
-            }
-            for (key, val) in manifest.as_object().unwrap() {
-                ensure!(&entry[key] == val, "manifest differs from registry: {key}")
-            }
-            ensure!(manifest["id"] == id, "wrong package");
-            let path = executable(dir.path(), &manifest);
-            #[cfg(unix)]
-            if manifest["entry"] == "worker" {
-                use std::os::unix::fs::PermissionsExt;
-                fs::set_permissions(&path, fs::Permissions::from_mode(0o755))?;
-            }
-            entry["payloadSha256"] = json!(sha(&path, limit)?);
-            self.health(&entry, &path, limit)?;
-            todo.extend(deps(&manifest)?);
+            let dir = self.fetch(&mut entry, &self.home, limit)?;
+            todo.extend(deps(&entry)?);
             entry["dir"] = json!(dir.path().file_name().unwrap().to_string_lossy());
             state.installed.insert(id, entry);
             staged.push(dir);
@@ -492,6 +479,56 @@ impl Runtime {
             "installed": state.installed.keys().collect::<Vec<_>>(),
             "requested": state.requested
         }))
+    }
+    pub(crate) fn fetch(
+        &self,
+        entry: &mut Value,
+        root: &Path,
+        limit: &Limit,
+    ) -> Result<tempfile::TempDir> {
+        let id = s(entry, "id")?.to_owned();
+        ensure!(
+            !self.offline || entry["network"] != true,
+            "network package denied"
+        );
+        let mut file = NamedTempFile::new_in(root)?;
+        self.download(s(entry, "url")?, file.as_file_mut(), 512 << 20, limit)?;
+        ensure!(
+            sha(file.path(), limit)? == entry["sha256"],
+            "checksum mismatch: {id}"
+        );
+        let dir = tempfile::Builder::new().prefix("pkg-").tempdir_in(root)?;
+        let manifest = read_zip(file.path(), dir.path())?;
+        for key in [
+            "operations",
+            "entry",
+            "version",
+            "dependencies",
+            "network",
+            "engines",
+            "platforms",
+            "runtime",
+            "protocol",
+            "license",
+        ] {
+            ensure!(
+                manifest.get(key).is_some() && manifest[key] == entry[key],
+                "missing or mismatched field: {key}"
+            );
+        }
+        for (key, val) in manifest.as_object().unwrap() {
+            ensure!(&entry[key] == val, "manifest differs from registry: {key}")
+        }
+        ensure!(manifest["id"] == id, "wrong package");
+        let path = executable(dir.path(), &manifest);
+        #[cfg(unix)]
+        if manifest["entry"] == "worker" {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o755))?;
+        }
+        entry["payloadSha256"] = json!(sha(&path, limit)?);
+        self.check_payload(entry, &path, limit)?;
+        Ok(dir)
     }
     pub fn payload(&self, v: &Value) -> Result<PathBuf> {
         Ok(executable(&self.home.join(s(v, "dir")?), v))

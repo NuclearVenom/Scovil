@@ -14,8 +14,8 @@ scovil package list
 scovil package export-lock > scovil.lock.json
 scovil package doctor
 scovil package repair utilities
-scovil package remove utilities
 scovil package rollback
+scovil package remove utilities
 scovil package install --lock scovil.lock.json
 scovil registry refresh
 scovil package update --all
@@ -28,7 +28,7 @@ Profiles are selections from the catalog. `scovil init --interactive` prompts fo
 
 | Profile | Selected packages |
 |---|---|
-| minimal | core only |
+| minimal | no new packages |
 | documents | pdf, images |
 | media | images, media |
 | office | data, pdf |
@@ -42,13 +42,12 @@ Profile names are shortcuts. The office profile does not include a LibreOffice c
 
 Use one JSON index URL per source. Adding a source explicitly approves its operators, downloads its catalog and permits later installation of executable code. Choose trusted sources only. Registry changes are CLI-only. Names must be unique and conflicting package or operation IDs fail. Removing a source leaves installed packages intact. Updates refresh catalogs, require the same source name and a higher semantic version for changed bytes. Do not reuse a trusted name for a different publisher.
 
-A future publisher can build with `./scripts/release.ps1 -BaseUrl "https://github.com/NuclearVenom/Scovil/releases/download/v0.1.0"` on each platform. Upload the per-target ZIPs from publish. Merge the two packages arrays into one schema-1 index.json with one record per ID and target. Attach it to a GitHub release. Then users can run
+Run `pwsh ./scripts/release.ps1` on each platform. Use a fresh output directory or set -OutputRoot. The default asset base is `https://github.com/NuclearVenom/Scovil/releases/download/v0.1.0`. Override -BaseUrl before assembly for another trusted HTTPS host. Upload the two archives per platform and the publish folder’s ZIPs and index-<target>.json files to the matching GitHub Release. Leave local.json on disk for offline testing. The Air catalog points directly to those ZIPs. Source builds can register an index explicitly, for example
 
 ```text
-scovil registry add official https://github.com/NuclearVenom/Scovil/releases/latest/download/index.json
+scovil registry add official https://github.com/NuclearVenom/Scovil/releases/download/v0.1.0/index-windows-x86_64.json
 scovil registry refresh
 scovil package install images
-scovil package update images
 ```
 
 Ordinary public HTTPS asset URLs and sibling filenames work too. Scovil consumes an index directly. It does not enumerate the GitHub Releases API. An optional next field references another index page. There is a limit of 32 pages of 8 MiB each, five redirects and three attempts for interrupted transfers. A 403 or 429 stops the request. Retry later. No authenticated API, tokens, signed query strings or resumable ranges are supported. Do not embed credentials. The local [example index](../registry/index.json) and [JSON schemas](../schemas/) describe the format.
@@ -68,8 +67,8 @@ A native worker receives one JSON object on stdin, then EOF. It writes one respo
 {"protocol":1,"result":{"width":640,"height":480}}
 ```
 
-Installation holds an exclusive writer lock, downloads into temporary files, checks the hash, allows only expected flat ZIP entries, caps compressed and expanded sizes at 512 MiB, verifies the manifest and runs health checks. State changes activate together by replacing state.json. Existing readers can keep using previous generations. Uninstall removes active references. Dependencies still required by another package block removal. Rollback switches to the previous package set after health checks. Older payload directories and artifacts are retained on disk. There is no automatic garbage collection.
+Installation holds an exclusive writer lock, downloads into temporary files, checks the hash, allows only expected flat ZIP entries, caps compressed and expanded sizes at 512 MiB, verifies the manifest and runs health checks. State changes activate together by replacing state.json. Existing readers can keep using previous generations. Air uninstall removes the active directory and clears rollback history. Dependencies still required by another package block removal. Rollback switches to the previous package set after health checks. Historical update directories and output artifacts can remain on disk. Temporary Air packages have a separate task lifetime.
 
-## Core update
+## Manager update
 
 For a separately verified binary use `scovil self update --from <file-or-HTTPS-URL> --sha256 <trusted-hex-digest>`. The binary is staged beside the application. The running executable is renamed to scovil.previous before replacement. This works with the tested Windows executable lock. The updater attempts to restore the old name if placement fails. Keep the previous file until the new build has been checked. Move it aside before a later update. This two-rename sequence is not crash atomic. The caller must verify target, version and checksum provenance.

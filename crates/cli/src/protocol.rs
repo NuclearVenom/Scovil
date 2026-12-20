@@ -115,7 +115,7 @@ pub fn run(rt: Runtime) -> Result<()> {
                     map.insert(job, (limit.clone(), json!({"job":job,"state":"running"})));
                     drop(map);
                     let id = id.clone();
-                    let runtime = rt.clone();
+                    let runtime = rt.task();
                     let jobs = jobs.clone();
                     let detached = method == "job.submit";
                     let progress = params["progress"] == true;
@@ -136,6 +136,7 @@ pub fn run(rt: Runtime) -> Result<()> {
                             )
                         };
                         let response = answer(&runtime, &id, result);
+                        drop(runtime);
                         let state = if response["error"]["code"] == "cancelled" {
                             "cancelled"
                         } else if response.get("error").is_some() {

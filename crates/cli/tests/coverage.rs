@@ -1,9 +1,11 @@
-use scovil_core::{Limit, Runtime, builtin};
+#[path = "system/fixture.rs"]
+mod fixture;
+use scovil_core::{Limit, Runtime, known};
 use serde_json::{Value, json};
 use std::{fs, path::PathBuf, process::Command};
 
 #[test]
-fn every_core_example_and_binary_comparison() {
+fn every_basics_example_and_binary_comparison() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap();
     let rt = Runtime {
@@ -11,14 +13,27 @@ fn every_core_example_and_binary_comparison() {
         workspace: Some(root.clone()),
         offline: true,
         auto: false,
-        ask: false,
+        manager: Default::default(),
         timeout: 5000,
         memory: 32 << 20,
     };
     for name in ["file.txt", "a.txt", "b.txt"] {
         fs::write(root.join(name), "hello world").unwrap()
     }
-    for op in builtin()["operations"].as_array().unwrap() {
+    rt.registry(Some(("dev".into(), fixture::basics_registry(&dir))), None)
+        .unwrap();
+    rt.install(
+        &["basics".into()],
+        None,
+        None,
+        "install",
+        &Limit::new(30000),
+    )
+    .unwrap();
+    for op in known().iter().find(|v| v["id"] == "basics").unwrap()["operations"]
+        .as_array()
+        .unwrap()
+    {
         let id = op["id"].as_str().unwrap();
         if matches!(id, "fs.move" | "fs.rename" | "fs.organize" | "fs.delete") {
             fs::create_dir_all(root.join("folder")).unwrap();
@@ -85,7 +100,7 @@ fn sample_script_and_artifacts() {
         workspace: None,
         offline: true,
         auto: false,
-        ask: false,
+        manager: Default::default(),
         timeout: 5000,
         memory: 32 << 20,
     };
